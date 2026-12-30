@@ -241,9 +241,9 @@ function calculateCG(creatinine,creatinine_metric_p,age,female_sex_p,weight_lb_p
  
         
  var wt= weight*(weight_lb_p? 1 : .45359237)
-        if (cr <= 0.0003) cr = 0.0003;
-        if (wt <= 0.0003) wt= 0.0003;
-      
+        if (!(cr>0 && wt>0 && age>0 && age<140 && Number.isFinite(cr) && Number.isFinite(wt))) {
+ document.getElementById("calculated_cg").textContent="—";return;
+}
         var cg=140-age
         cg= cg*wt
         cr= cr*72
@@ -292,7 +292,7 @@ function calculateCG(creatinine,creatinine_metric_p,age,female_sex_p,weight_lb_p
 
 
   
-  <h2 style="text-align:center;">Cockgroft Gault Formula</h2>
+  <h2 style="text-align:center;">Cockcroft-Gault Formula</h2>
 <h4 style="text-align:center;">  (With SI Units) using serum creatinine, age, weight, gender</h4>
 <h4 style="text-align:center;">by Stephen Z. Fadem, M.D. FASN</h4>
 

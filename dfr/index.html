@@ -157,6 +157,10 @@ function calculate_wt(kg,hour,min,wr,cc_p,wt_form)
 
 
 
+if (!(kg>0 && hour>0 && Number.isFinite(+kg) && Number.isFinite(+hour) &&
+ (cc_p==1 ? cc.trim()!=="" && Number.isFinite(+cc) && cc>=0 : wr.trim()!=="" && Number.isFinite(+wr) && wr>=0))) {
+ ["output","output1","output3","output4","output5","output6"].forEach(function(id){document.getElementById(id+"-report").textContent="";});return;
+}
 pr3=.03*kg;
 pr3="3% removed = "+Math.round(pr3*100)/100+"L<br>"
 pr4=.04*kg;
@@ -207,10 +211,10 @@ document.getElementById("output6-report").innerHTML = percentremoval;
 var twrcaution=""
 
 
-if ((twr >= 10) || (cc >=10)){
+if ((cc_p==1 ? Number(cc) : wr*1000/hour/kg) >= 10){
 twrcaution="Mortality began to increase when more than 10cc/kg/hour is removed.";
 }
-else if ((twr < 10) && (cc <10))
+else
 
 {
 twrcaution="";

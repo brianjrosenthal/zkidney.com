@@ -191,28 +191,27 @@ var infusate_potassium=form.infusate_potassium.value
 var observed_na=form.observed_na.value
 var factor=document.getElementById('factor').value
 var tbw=weight*factor
-var sodium_change=eval(infusate_sodium)+eval(infusate_potassium)
-sodium_change=sodium_change-eval(observed_na);
-var tbwone=eval(tbw)+1;
-var temp=observed_na/eval(ref_sodium)
-temp=temp-1
-var fw=temp*tbw  //fw=free water deficit
-
-sodium_change=sodium_change/eval(tbwone);
-
-var vol_to_infuse=target_sodium_change*1000/sodium_change;
-var infusion_rate=eval(vol_to_infuse)/eval(number_hours);
-var rate_hr=eval(target_sodium_change)/eval(number_hours)
-document.getElementById('tbw_report').innerHTML=round(tbw);
-
-document.getElementById('sodium_change_report').innerHTML=round(sodium_change);
-document.getElementById('rate_hr_report').innerHTML='  '+round(rate_hr);
-document.getElementById('vol_to_infuse_report').innerHTML=Math.round(vol_to_infuse);
-document.getElementById('infusion_rate_report').innerHTML=Math.round(infusion_rate);
-document.getElementById('fw_report').innerHTML='  '+round2(fw);
-
-
-if (fw > 0) { 
+var hasNumber=function(v){return String(v).trim()!=="" && Number.isFinite(Number(v));};
+var validBody=tbw>0 && weight>0 && factor>0 && Number.isFinite(tbw);
+var validNa=validBody && observed_na>0 && hasNumber(observed_na);
+var sodium_change=validNa && hasNumber(infusate_sodium) && hasNumber(infusate_potassium) &&
+ infusate_sodium>=0 && infusate_potassium>=0 ?
+ (+infusate_sodium + +infusate_potassium - observed_na)/(tbw+1) : NaN;
+var fw=validNa && ref_sodium>0 && hasNumber(ref_sodium) ? (observed_na/ref_sodium-1)*tbw : NaN;
+var vol_to_infuse=sodium_change!==0 && hasNumber(target_sodium_change) ? target_sodium_change*1000/sodium_change : NaN;
+if (vol_to_infuse<0) vol_to_infuse=NaN;
+var validTime=number_hours>0 && hasNumber(number_hours);
+var infusion_rate=validTime ? vol_to_infuse/number_hours : NaN;
+var rate_hr=validTime && hasNumber(target_sodium_change) ? target_sodium_change/number_hours : NaN;
+function output(id,value,fmt){document.getElementById(id+'_report').textContent=Number.isFinite(value)?fmt(value):'—';}
+output('tbw',validBody?tbw:NaN,round);
+output('sodium_change',sodium_change,round);
+output('rate_hr',rate_hr,round);
+output('vol_to_infuse',vol_to_infuse,Math.round);
+output('infusion_rate',infusion_rate,Math.round);
+output('fw',fw,round2);
+if (!Number.isFinite(fw)) {document.getElementById('fw_report_message').textContent='';}
+else if (fw > 0) { 
 document.getElementById('fw_report_message').innerHTML=' - The free water deficit is generally positive in hypernatremia and negative in hyponatremia'; 
 }
 else  {

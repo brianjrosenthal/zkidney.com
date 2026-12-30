@@ -12,7 +12,7 @@ html::before{content:"";display:block;height:56px}
 </style>
 <script src="../assets/site.js" defer></script>
 
-<!-- saved from url=(0036)file:///Users/fadem/Desktop/u25.html -->
+
 <html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <script language="Javascript">
 <!--
@@ -44,9 +44,9 @@ function calculate() {
   var cr = parseFloat(form.cr.value);
   var cystatin = parseFloat(form.cystatin.value);
   var feet = parseInt(document.getElementById("feet").value) || 0;
-  var inches = parseInt(document.getElementById("inches").value || 0);
+  var inches = parseFloat(document.getElementById("inches").value || 0);
   var age = parseInt(document.getElementById("age").value);
-  var centimeters = parseInt(document.getElementById("centimeters").value) || 0;
+  var centimeters = parseFloat(document.getElementById("centimeters").value) || 0;
                   
   var creatinine_metric = 
   	radio_val(form.creatinine_metric,'umol');
@@ -55,7 +55,7 @@ function calculate() {
   else if(creatinine_metric!=='umol'){qnt="mg/dL"}
   var cr = cr * (creatinine_metric == 'umol' ? 0.011312 : 1 ); // MW creatinine 113.12);
   
-  cr = Math.round(cr*100)/100;
+  qnt="mg/dL";
 
   if ((cr <= 0.00003)||(cr >=3500)) { cr= 0.0000;}
   
@@ -74,7 +74,7 @@ function calculate() {
     inchestemp = inchestemp + inches;
 	
     centimeters = inchestemp * 2.54; 
-    centimeters = Math.round(centimeters*100)/100;
+    centimeters = Math.round(centimeters*1000000)/1000000;
 	var feettemp=inchestemp/12;
 	feettemp=Math.round(feettemp*100)/100;
         
@@ -116,13 +116,13 @@ function calculate() {
 
 
    var meters=centimeters/100;
-       meters=Math.round(meters*10)/10;
+       
    
    var age = parseInt(form.age.value) || 0;
    
-   if ((age && inchestemp  && meters > 0) 
-	    && (cr !== NaN || cystatin !==NaN) 
-       && (cr > 0 || cystatin > 0)) {
+   if ((age && age <= 18) 
+	     
+       && ((cr > 0 && meters > 0) || cystatin > 0)) {
 		   
 	   var kCRM = arrayKcrm[age];
 	   var kCRF = arrayKcrf[age];
@@ -132,27 +132,13 @@ function calculate() {
 	 
 	   var kCYS = (female_sex_p ? kCYSF : kCYSM);
 	  
-	   var gfrCreatinine = kCR * meters / cr;
-       if (isNaN(gfrCreatinine)) { gfrCreatinine = ''; }
-       if (!isFinite(gfrCreatinine)){gfrCreatinine = '';}
-	   gfrCreatinine = Math.round(gfrCreatinine*10)/10;
-	   var gfrCystatin = kCYS * (1 / cystatin);
-       if (isNaN(gfrCystatin)) { gfrCystatin = ''; }
-        if (!isFinite(gfrCystatin)){gfrCystatin = '';}
-	   gfrCystatin = Math.round(gfrCystatin*10)/10;
-	 
-	   var meanGfr=0
-	    if (gfrCystatin >0 && gfrCreatinine >0)
-	   {
-		   meanGfr=(gfrCystatin + gfrCreatinine);
-		   meanGfr=meanGfr/2
-		   meanGfr=Math.round(meanGfr*10)/10;
-       } 
-  
-
-	  
-	  
-	   var s = '<b>GFR</b><br /><br />GFR Creatinine: ' + gfrCreatinine + '<br />' + 
+	   var rawCr = cr>0 && meters>0 ? kCR*meters/cr : NaN;
+       var rawCys = cystatin>0 ? kCYS/cystatin : NaN;
+       function displayGfr(n) {return Number.isFinite(n) ? Math.round(n*10)/10 : "—";}
+       var gfrCreatinine = displayGfr(rawCr);
+       var gfrCystatin = displayGfr(rawCys);
+       var meanGfr = displayGfr((rawCr+rawCys)/2);
+       var s = '<b>GFR</b><br /><br />GFR Creatinine: ' + gfrCreatinine + '<br />' + 
   			'GFR Cystatin: ' + gfrCystatin + '<br />' +
 	        'Average GFR: '  +  meanGfr + '<br />'
   			'<br />'
@@ -160,21 +146,21 @@ function calculate() {
 	   showElem('sentence_gfr');
 	   s = '';
 	   if (female_sex_p) {
-		   s += 'For a ' + age + 'year old female the GFRCreatinine formula is '+ kCR + ' * (meters) / (creatinine mg/dL). <br />';
+		   s += 'For a ' + (age===18?'18–25':age) + ' year old female the GFRCreatinine formula is '+ kCR + ' * (meters) / (creatinine mg/dL). <br />';
 		   s += 'GFRCystatin = ' + kCYS + ' * (1 / "Cystatin C").'
 		  
 	   } else {
-		   s += 'For a ' + age + 'year old male the GFRCreatinine formula is '+ kCR + ' * (meters) / (creatinine mg/dL). <br />';
+		   s += 'For a ' + (age===18?'18–25':age) + ' year old male the GFRCreatinine formula is '+ kCR + ' * (meters) / (creatinine mg/dL). <br />';
 		   s += 'GFRCystatin =  '+ kCYS + ' * (1 / "Cystatin C"). ';
 	   }
 	   document.getElementById('sentence_gfr_explanation').innerHTML = s;
 	   showElem('sentence_gfr_explanation');
    } else {
-   	   hideElem('sentence_gfr');
+   	   hideElem('sentence_gfr'); hideElem('sentence_gfr_explanation');
    }
     document.getElementById("age-report").innerHTML =
      'Creatinine:  ' + cr + ' '+ qnt + '.  <br> Cystatin C:  '+ cystatin + 
-      'mg/dL in a ' + age + ' year old '+ gender + '.';
+      ' mg/L in a ' + (age===18?'18–25':age) + ' year old '+ gender + '.';
    document.getElementById('sentence_demographics').style.display =
    	 ((cr > 0 && age > 0 && age < 25 && gender != '') 
    		? 'block' : 'none');
@@ -192,11 +178,11 @@ function calculate() {
 	    }
 	
 
-	 if (inchestemp > 0) {
+	 if (inchestemp > 0 && kCR) {
 		 s = '<li> The height is ' + centimeters + ' centimeters, ' + inchestemp + 
 		 	' inches,  and ' + meters +  '  meters.';
 		 if (cystatin  && cystatin > 0) {
-	 		 s += ' <li>Cystatin C:  ' + cystatin + ' mg/dL, and the look-up K =' + kCYS + '.'
+	 		 s += ' <li>Cystatin C:  ' + cystatin + ' mg/L, and the look-up K =' + kCYS + '.'
 		 }
          if (cr && cr > 0){s += ' <li> Creatinine:  ' + cr + ''+ qnt + ', and the look-up K =' + kCR + '.'
          }
@@ -367,7 +353,7 @@ tr:nth-child(even) {background: #EEE;}
 	<input type="radio" name="creatinine_metric" value="umol">
 	μmol/L
 </p>
-<p>CYSTATIN C <input size="4" type="text" value=" " name="cystatin" onkeyup="update_gfr();">
+<p>CYSTATIN C (mg/L) <input size="4" type="text" value=" " name="cystatin" onkeyup="update_gfr();">
 </p>
 <p> 
 	Gender: 

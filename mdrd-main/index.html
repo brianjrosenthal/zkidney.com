@@ -74,7 +74,7 @@ var acr=form.acr.value;
 if (isNaN(acr)){acr="NA";}
 
 
-else if (acr == 0){acr=0.1;} 
+else if (acr == 0){acr=NaN;} 
 else if (acr>0) {acr=acr;}
 
 var age = form.age.value;
@@ -198,7 +198,7 @@ if ((cr  <=0.9)  &&  (cys > 0.8) && (female_sex_p==0))//female
 cysepi12=135*Math.pow(scr,-0.207)*Math.pow(cystatinc,-0.711)*Math.pow(0.995,age);}
 if ((cr  >0.9)  &&  (cys <= 0.8) && (female_sex_p==0))//female 
 {test=.7;scr=cr/.9;
-cystepi12=135*Math.pow(scr,-0.601)*Math.pow(cystatinc,-0.375)*Math.pow(0.995,age);}
+cysepi12=135*Math.pow(scr,-0.601)*Math.pow(cystatinc,-0.375)*Math.pow(0.995,age);}
 if ((cr  >0.9)  &&  (cys > 0.8) && (female_sex_p==0))//female
  {test=.8;scr=cr/.9;
 cysepi12=135*Math.pow(scr,-0.601)*Math.pow(cystatinc,-0.711)*Math.pow(0.995,age);}
@@ -228,7 +228,7 @@ if ((cr  <=0.9)  &&  (cys > 0.8) && (female_sex_p==0))//male
 cysepi21=135*Math.pow(scr,-0.144)*Math.pow(cystatinc,-0.778)*Math.pow(0.9961,age);}
 if ((cr  >0.9)  &&  (cys <= 0.8) && (female_sex_p==0))//male 
 {test=7;scr=cr/.9;
-cystepi21=135*Math.pow(scr,-0.544)*Math.pow(cystatinc,-0.323)*Math.pow(0.9961,age);}
+cysepi21=135*Math.pow(scr,-0.544)*Math.pow(cystatinc,-0.323)*Math.pow(0.9961,age);}
 if ((cr  >0.9)  &&  (cys > 0.8) && (female_sex_p==0))//male
  {test=8;scr=cr/.9;
 cysepi21=135*Math.pow(scr,-0.544)*Math.pow(cystatinc,-0.778)*Math.pow(0.9961,age);}
@@ -266,6 +266,11 @@ epi09=epi09*(black_race_p ? 1.159 : 1.0);
 
 
 
+var creatOK=age>=18 && Number.isFinite(+age) && cr>0 && Number.isFinite(+cr);
+var cystOK=age>=18 && Number.isFinite(+age) && cys>0 && Number.isFinite(+cys);
+if (!creatOK) {epi09=epi21=NaN;mdr=NaN;}
+if (!cystOK) cysckd=NaN;
+if (!creatOK || !cystOK) {cysepi21=NaN;cysepi12=NaN;}
 var NumElements=6;
 gfr=new Array(NumElements);
 gfr[0]="NumElements";
@@ -293,7 +298,7 @@ for (i=0;i<7;i++)
 
 {
 
-if ((gfr[i] <=0.01)||( gfr[i]>200)){gfr[i]=0} else
+if ((gfr[i] <=0.01)||( gfr[i]>200)){gfr[i]=""} else
 {
 gfr[i]=Math.round(gfr[i]*1)/1;
 }
@@ -370,6 +375,8 @@ else if (stage_p==6)
         else if (stage_gfr <0.003|| stage_gfr > 200) {stage="";}
         
  
+var validRisk = !bad_age_p && Number(age)>=18 && Number(form.acr.value)>0 &&
+ Number.isFinite(Number(form.acr.value)) && Number.isFinite(Number(stage_gfr)) && stage_gfr>0 && stage_gfr<60;
 var tangriage= age/10;
 tangriage=tangriage-7.036;
 tangriage=tangriage*-.2201;
@@ -401,9 +408,9 @@ tangri2NON=Math.round(tangri2NON*10000)/100;
 tangri5NON=Math.round(tangri5NON*10000)/100;
 tangri2NA=Math.round(tangri2NA*10000)/100;
 tangri5NA=Math.round(tangri5NA*10000)/100;
-document.getElementById('tangribeta_report').innerHTML = '<p >expbetasum: '+Math.round(expbeta*100)/100+'<br>tangriage: '+Math.round(tangriage*100)/100+'<br>tangrigfr: ' +Math.round(tangrigfr*100)/100+ '<br>tangriacr: ' +Math.round(tangriacr*100)/100+ '<br>tangrigender: ' +Math.round(tangrigender*100)/100+ '</p>';
-document.getElementById("tangri2_report").innerHTML="2 Yr Tangri Predictor (N America)<b> "+tangri2NA+ "%</b><BR>2 Yr Tangri  Predictor (Non NA)<b>  "+tangri2NON+	"%</b>"	
-document.getElementById("tangri5_report").innerHTML="5 Yr Tangri Predictor (N America)<b> "+tangri5NA+ "%</b><BR>5 Yr Tangri Predictor (Non NA)<b>  "+tangri5NON+	"%</b>" 
+document.getElementById('tangribeta_report').innerHTML =!validRisk ? '' : '<p >expbetasum: '+Math.round(expbeta*100)/100+'<br>tangriage: '+Math.round(tangriage*100)/100+'<br>tangrigfr: ' +Math.round(tangrigfr*100)/100+ '<br>tangriacr: ' +Math.round(tangriacr*100)/100+ '<br>tangrigender: ' +Math.round(tangrigender*100)/100+ '</p>';
+document.getElementById("tangri2_report").innerHTML=!validRisk ? (stage_gfr>=60 && Number.isFinite(+stage_gfr) ? "KFRE is intended for CKD stages G3–G5." : "") : "2 Yr Tangri Predictor (N America)<b> "+tangri2NA+ "%</b><BR>2 Yr Tangri  Predictor (Non NA)<b>  "+tangri2NON+	"%</b>"	
+document.getElementById("tangri5_report").innerHTML=!validRisk ? "" : "5 Yr Tangri Predictor (N America)<b> "+tangri5NA+ "%</b><BR>5 Yr Tangri Predictor (Non NA)<b>  "+tangri5NON+	"%</b>" 
 
 
     if (gt_3months_p == true) {
@@ -454,11 +461,11 @@ kilograms=kilograms;
 }
 
      
-                feet=parseInt(feet);
+                feet=Number(feet);
      
-                inches=parseInt(inches);
-                centimeters=parseInt(centimeters);
-                kilograms=parseInt(kilograms);
+                inches=Number(inches);
+                centimeters=Number(centimeters);
+                kilograms=Number(kilograms);
                
 
 
@@ -486,7 +493,7 @@ kilograms=kilograms;
 //converts pounds to kilograms          
         if (weight_metric_p > 0) 
         {
-        kilograms=kilograms*.45;
+        kilograms=kilograms*.45359237;
         }
         else 
        {
@@ -526,7 +533,7 @@ if (female_sex_p>0) //female
 {   
 watson_wt=kilograms*0.2466;
 watson_ht=meters*10.69;
-tbw=2.097+watson_wt+watson_ht;     
+tbw=-2.097+watson_wt+watson_ht;     
 }
 else  if (female_sex_p==0) //male
 {
@@ -566,7 +573,7 @@ agfr=agfr.toString();
         else {agfr=agfr}
 
 
-var bgfr=cysckd*bsa ;
+var bgfr=epi09*bsa ;
 bgfr=bgfr/1.73
 bgfr=Math.round(bgfr*1)/1
  if (isNaN(bgfr)) {
@@ -577,7 +584,7 @@ else  {
           bgfr = bgfr;
        }
 
-var cgfr=epi09*bsa 
+var cgfr=cysckd*bsa 
 cgfr=cgfr/1.73;
 
 cgfr=Math.round(cgfr*1)/1;
@@ -665,18 +672,18 @@ centimeters=Math.round(centimeters*10)/10;
  
 
 document.getElementById("output").innerHTML = +bsa+  " m<sup>2</sup>"
-document.getElementById("output1").innerHTML =+agfr+ " ml/min"
-document.getElementById("output2").innerHTML =+bgfr+ " ml/min"
-document.getElementById("output3").innerHTML =+cgfr+ " ml/min"
-document.getElementById("output4").innerHTML =+dgfr+ " ml/min"
-document.getElementById("output5").innerHTML =+egfr+ " ml/min"
-document.getElementById("output6").innerHTML =+fgfr+ " ml/min"
+document.getElementById("output1").innerHTML =!gfr[1] || !(agfr>0) ? "" : agfr+ " ml/min"
+document.getElementById("output2").innerHTML =!gfr[3] || !(bgfr>0) ? "" : bgfr+ " ml/min"
+document.getElementById("output3").innerHTML =!gfr[2] || !(cgfr>0) ? "" : cgfr+ " ml/min"
+document.getElementById("output4").innerHTML =!gfr[4] || !(dgfr>0) ? "" : dgfr+ " ml/min"
+document.getElementById("output5").innerHTML =!gfr[5] || !(egfr>0) ? "" : egfr+ " ml/min"
+document.getElementById("output6").innerHTML =!gfr[6] || !(fgfr>0) ? "" : fgfr+ " ml/min"
             
-document.getElementById("bmi").innerHTML =+bmi+" ht/m<sup>2</sup>"
-document.getElementById("tbw_report").innerHTML = +tbw+ " liters  " 
+document.getElementById("bmi").innerHTML =+bmi+" kg/m<sup>2</sup>"
+document.getElementById("tbw_report").innerHTML = !(centimeters>0 && kilograms>0 && age>=18) ? "" : tbw+ " liters  " 
 document.getElementById("height_report").innerHTML = +centimeters+ " cm  "       
 document.getElementById("weight_report").innerHTML = +kilograms+ " kg   " 
-document.getElementById("cg_report").innerHTML=+cg+ " mL/min<sup>2</sup>"
+document.getElementById("cg_report").innerHTML=!creatOK || !(cg>0) || !Number.isFinite(+cg) ? "" : cg+ " mL/min"
 
 
 

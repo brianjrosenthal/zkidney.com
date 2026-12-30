@@ -232,22 +232,25 @@ var urr4=(4-3.5*r)*uf/w;
 var tt=t*60+35;
 var tt=t*60/tt;
 
-urr5=-urr2-urr3
-urr4=-urr2-urr4
+var urr5=-urr2+urr3;
+urr4=-urr2+urr4;
 var tattersall_ktv=tt*urr5;
 ektva = spaktv - 0.60*spaktv/t + 0.03; 
 ektvv = spvktv - 0.46*spvktv/t + 0.02;
 
  
-document.getElementById("urr_report").innerHTML='<b> '+round(urr_calc)+' % </b>';
-document.getElementById("ktv_report").innerHTML='<b> '+round(urr1)+' </b>';
-document.getElementById("ktv1_report").innerHTML='<b> '+round(urr5)+' </b>';
-document.getElementById("ktv2_report").innerHTML='<b> '+round(urr4)+' </b>';
-document.getElementById("ektvv_report").innerHTML='<b> '+round(ektvv) +' </b>';
-document.getElementById("ektva_report").innerHTML='<b> '+round(ektva) +' </b>';
-document.getElementById("tattersall_report").innerHTML='<b> '+round(tattersall_ktv) +' </b>';
-document.getElementById("time_report").innerHTML='<b> '+round(tt) +' </b>';
-document.getElementById("minits_report").innerHTML='<b> '+round(minits) +' </b>';
+function showDose(value,valid){return valid && Number.isFinite(value) ? round(value) : "—";}
+var bunValid=bun0>0 && bun1>0 && bun1<=Number(bun0);
+var doseValid=bunValid && t>0 && r>t*.008 && String(uf).trim()!=="" && uf>=0;
+document.getElementById("urr_report").innerHTML='<b> '+showDose(urr_calc,bunValid)+' % </b>';
+document.getElementById("ktv_report").innerHTML='<b> '+showDose(urr1,String(form.urr.value).trim()!=="" && urr>=0 && urr<1)+' </b>';
+document.getElementById("ktv1_report").innerHTML='<b> '+showDose(urr5,doseValid && v>0)+' </b>';
+document.getElementById("ktv2_report").innerHTML='<b> '+showDose(urr4,doseValid && w>0)+' </b>';
+document.getElementById("ektvv_report").innerHTML='<b> '+showDose(ektvv,spvktv>0 && t>0) +' </b>';
+document.getElementById("ektva_report").innerHTML='<b> '+showDose(ektva,spaktv>0 && t>0) +' </b>';
+document.getElementById("tattersall_report").innerHTML='<b> '+showDose(tattersall_ktv,doseValid && v>0) +' </b>';
+document.getElementById("time_report").innerHTML='<b> '+showDose(tt,t>0) +' </b>';
+document.getElementById("minits_report").innerHTML='<b> '+showDose(minits,t>0) +' </b>';
 }
 </script>
 <body onLoad="window.setInterval('calculate(form)',250);">
@@ -256,8 +259,8 @@ document.getElementById("minits_report").innerHTML='<b> '+round(minits) +' </b>'
 <form id="ktv">
  
 <h1>Simple Kt/V from URR</h1>
-urr <input name=urr size=6 value=68>
-kt/v = -ln(1-URR) =  <span id=ktv_report>???</span><br><hr>
+URR (%) <input name=urr size=6 value=68>
+Kt/V = &minus;ln(1 &minus; URR/100) =  <span id=ktv_report>???</span><br><hr>
 <h1>Urea Reduction Ratio (URR)</h1>
 BUN<sub>0</sub><input name=bun0 size=6 value=100>mg/dL<br>
 BUN<sub>1</sub><input name=bun1 size=6 value=30>mg/dL<br>
@@ -266,26 +269,26 @@ Calculated URR= <span id="urr_report"></span><br>
 Weight loss (UF) =<input name=uf size=6 value=3>liters<br>
 T = time in hours=<input name=t size=6 value=4>hours (<span id=minits_report>???</span> minutes)<br>
 V=<a href="http://nephron.com/cgi-bin/kdoqi.cgi"> volume of distribution </a><input name=v size=6 value=42>liters<br> 
-W= Weight <input name=w size=6 value=70>kg<br><hr>
+W= Postdialysis weight <input name=w size=6 value=70>kg<br><hr>
 
-Kt/V = ln (R - 0.008 x t) + (4 - 3.5 x R) x 0.55 UF/V = <span id=ktv1_report>???</span><br>
-Kt/V = ln (R - 0.008 x t) + (4 - 3.5 x R) x UF/W = <span id=ktv2_report>???</span><br>   <hr>
+Kt/V = &minus;ln (R - 0.008 x t) + (4 - 3.5 x R) x 0.55 UF/V = <span id=ktv1_report>???</span><br>
+Kt/V = &minus;ln (R - 0.008 x t) + (4 - 3.5 x R) x UF/W = <span id=ktv2_report>???</span><br>   <hr>
 <h1>equilibrated Kt/V (eKt/V) from single pool venous Kt/V</h1>
 spvKt/V: <input name=spvktv size=6 value=""> eKt/V from venous single pool Kt/V = spvKtv - 0.46*spvktv/t + 0.02 = <span id=ektvv_report>???</span><br>
 <h1>equilibrated Kt/V (eKt/V) from single pool arterial Kt/V</h1>
 spaKt/V: <input name=spaktv size=6 value=""> eKt/V from arterial single pool Kt/V = spaKtv - 0.60*spaktv/t + 0.03 = <span id=ektva_report>???</span><br>
 <br><a href="http://touchcalc.com/calculators/dialyzer_clearance/">Calculate Dialyzer Clearance</a>
 <h1>equilibrated Kt/V (eKt/V) (Tattersall)</h1>
-eKt/V=(t/t+35) x spKt/v=<span id=tattersall_report>???</span>; (t/t+35)=<span id=time_report>???</span><br>
+For this equation t is in minutes.<br>eKt/V=[t/(t+35)] x spKt/v=<span id=tattersall_report>???</span>; [t/(t+35)]=<span id=time_report>???</span><br>
 
 
 
 </form><br>
 <p>
-R=URR
+R = postdialysis BUN / predialysis BUN. URR = (1 &minus; R) &times; 100%.<br>
 Weight loss=UF
 T = time in hours
- KtV = In (R - 0.008 x t) + (4 - 3.5 x R) x 0.55 UF/V
+ Kt/V = &minus;ln (R - 0.008 x t) + (4 - 3.5 x R) x 0.55 UF/V
  eKTV (arterial) = spaKTV - (0.60)(spaKTV)/t + 0.03 
  eKtV (venous) = spvKTV - (0.46) (spvKTV)/t + 0.02.
 </p>
