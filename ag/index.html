@@ -123,7 +123,7 @@ if ((form.k.value==0) ||
 
             ag=Number(na)+Number(k)-Number(cl)-Number(co2)
             ag=Math.round(ag*10)/10
-            document.getElementById('ag_report').innerHTML ='<b>' +(ag*100)/100+  '</b>'
+            document.getElementById('ag_report').innerHTML = form.k.value.trim() ? '<b>'+ag+'</b>' : '—'
             ag1=ag-Number(k)
             ag1=Math.round(ag1*10)/10
             document.getElementById('ag1_report').innerHTML ='<b>' +(ag1*100)/100+ '</b>'
@@ -158,7 +158,7 @@ if (ag3 <0)  {
 
 
 
-document.getElementById('ag2_report').innerHTML ='<b>'+ag2+ '</b>'
+document.getElementById('ag2_report').innerHTML = Number(form.alb.value)>0 ? '<b>'+ag2+'</b>' : '—'
 document.getElementById('ag3_report').innerHTML ='<b>'+ag3+ '</b>'
  
 
@@ -186,13 +186,13 @@ Cl<INPUT size=4 value=107 name=cl>(mEq/L) &nbsp;&nbsp;
 CO<sub>2</sub><INPUT size=4 name=co2 value=17>(mEq/L)<br>
   
 <h2>ANION GAP</h2>
-Anion Gap = Na + K - Cl - C0<sub>2</sub> = <span id=ag_report>???</span>.<br>
+Anion Gap = Na + K - Cl - CO<sub>2</sub> = <span id=ag_report>???</span>.<br>
 Often the potassium is not included in the anion gap calculation, like this:<br>
-Angion Gap = Na - Cl - C0<sub>2</sub> =  <span id=ag1_report>???</span>.<br>
+Anion Gap = Na - Cl - CO<sub>2</sub> =  <span id=ag1_report>???</span>.<br>
 <h2>DELTA ANION GAP</h2>
-The delta anion gap is the observed anion gap - 12, which is normal, and is  <span id=ag3_report>???</span>.<br>
+Delta anion gap = anion gap without potassium − 12. The value is <span id=ag3_report>???</span>.<br>
 The delta bicarbonate is the observed total CO<sub>2</sub> (from electrolytes) subtracted from 27 and is  <input size=4 name=ag4>.<br>
-The bicarbonate gap measures the delta anion gap minus the delta bicarbonate and  is <input size=4 name=ag5>.<br>
+The bicarbonate gap uses the signed delta anion gap minus the delta bicarbonate and is <input size=4 name=ag5>.<br>
 It is abnormal for the bicarbonate gap to vary more than 6.<br>
 
 
@@ -204,12 +204,11 @@ Observed Albumin<INPUT size=6 value=1.9 name=alb>
       <input type="radio" name="alb_si_p" value="0"> g/L*
 
 If the serum albumin is low, as in nephrotic syndrome, it will affect the anion gap<br>
-Correct anion gap=Observed anion gap +.25(normal albumin-observed albumin) for alb measured in g/L<br>
-and <br.
-Correct anion gap=Observed anion gap=2.5(normal albumin-observed albumin) for alb measured in g/dL<br>
- is <br>
-<span id=ag2_report>???</span><br>
-*The international units for albumin is g/L - If you are adding values in SI units, divided by 10.
+Corrected gap = anion gap without potassium + 0.25 × (40 − albumin in g/L)<br>
+or<br>
+Corrected gap = anion gap without potassium + 2.5 × (4 − albumin in g/dL)<br>
+Corrected anion gap = <span id=ag2_report>???</span> mEq/L<br>
+*Select the unit shown on the report. The calculator converts g/L to g/dL automatically.
 
 
 

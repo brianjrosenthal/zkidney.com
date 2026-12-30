@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trans Tubular K Gradient | zkidney</title>
+<title>Transtubular K Gradient | zkidney</title>
 <link rel="canonical" href="https://www.zkidney.com/ttkg">
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 <style>
@@ -111,19 +111,19 @@ var explanation="__"
 if (!Number.isFinite(ttkg)) explanation="";
 else
 if ((ttkg >= 6)&&(sk>=5)){
-explanation="This is expected in hyperkalemia. Here the serum K is "+sk+"meq/L."
+explanation="This is expected in hyperkalemia. Here the serum K is "+sk+" mEq/L."
 }
 else if( (sk <5)&&(sk>3.5)){
-explanation="The serum K is in normal limits. It is  "+sk+"meq/L.<br>The ttkg is generally in the 8 to 9 range on a normal K diet."
+explanation="The serum K is in normal limits. It is  "+sk+" mEq/L.<br>The ttkg is generally in the 8 to 9 range on a normal K diet."
 }
 else if( (sk <=3.5)&&(ttkg>3.0)){
-explanation="The ttkg reflects renal loss of potassium explaining/contributing to the hypokalemia of  "+sk+"meq/L."
+explanation="The ttkg reflects renal loss of potassium explaining/contributing to the hypokalemia of  "+sk+" mEq/L."
 }
 else if( (sk <=3.5)&&(ttkg<=3)){
-explanation="The ttkg reflects non-renal loss of potassium explaining/contributing to the hypokalemia of  "+sk+"meq/L."
+explanation="The ttkg reflects non-renal loss of potassium explaining/contributing to the hypokalemia of  "+sk+" mEq/L."
 }
 else if ((ttkg <=6)&&(sk>=5)){
-explanation="This is seen in hyperkalemia when there is low aldosterone bioavailability. Here the serum K is "+sk+"mEg/L.<br>"
+explanation="This is seen in hyperkalemia when there is low aldosterone bioavailability. Here the serum K is "+sk+" mEq/L.<br>"
 }
 document.getElementById('ttkg_report').innerHTML=''+ttkg+'<br>';
 document.getElementById('ttkg_explanation').innerHTML=' '+explanation+'<br>'+explanation2+'' ;   
@@ -136,13 +136,13 @@ document.getElementById('ttkg_explanation').innerHTML=' '+explanation+'<br>'+exp
 <BODY BGCOLOR="#FFFFFF" onload="window.setInterval('calculate_ttkg()',250);">
 <div class="calc_css">
 
-<h2 style=text-align:center;font-weight:bold;>Trans Tubular Potassium Gradient (TTKG)</h2>
+<h2 style=text-align:center;font-weight:bold;>Transtubular Potassium Gradient (TTKG)</h2>
 <h3 style=text-align:center;>Stephen Z. Fadem, M.D and Brian Rosenthal</h3>
 
 
 
 
-Transtubular Potassium Gradient (TTKG)=(U<sub>potassium</sub>/P<sub>potassium</sub>)/(U<sub>osm</sub>)/(P<sub>osm</sub>)<br>
+Transtubular Potassium Gradient (TTKG) = (U<sub>potassium</sub> / P<sub>potassium</sub>) ÷ (U<sub>osm</sub> / P<sub>osm</sub>)<br>
 
 
 <form id=ttkg_form>

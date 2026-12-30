@@ -250,29 +250,25 @@ document.getElementById('osmolal_gap_report').innerHTML=round(osmolal_gap);
 
 <body onLoad="window.setInterval('osmolal()',250)";>
 <h2 style="text-align:center;">Osmolal Gap</h2>
-<h4 style="text-align:center;">by Stephen Z. fadem, MD, FASN</h4>
+<h4 style="text-align:center;">by Stephen Z. Fadem, MD, FASN</h4>
 
 
 
 <form id="osmolal_form">
 
-<p>SERUM NA <input type=text name=na value=140 size=6  ><br>
-SERUM GLUCOSE <input type=text name=glu value=90 size=6 ><br>
-BUN <input type=text name=bun value=23 size=6  ><br>
-MEASURED SERUM OSMOLALITY <input type=text name=ser_osm value=290 size=6  ><br>
-CALCULATED OSMOLALITY = <span id=osmolal_calc_report></span></br>
-OSMOLAR GAP (Measured serum osm - calulated osm) = <span id=osmolal_gap_report></span></br>
-COMMENT: NORMAL - LESS THAN 12<br>
+<p>SERUM NA <input type=text name=na value=140 size=6  > mmol/L<br>
+SERUM GLUCOSE <input type=text name=glu value=90 size=6 > mg/dL<br>
+BUN <input type=text name=bun value=23 size=6  > mg/dL<br>
+MEASURED SERUM OSMOLALITY <input type=text name=ser_osm value=290 size=6  > mOsm/kg<br>
+CALCULATED OSMOLALITY = <span id=osmolal_calc_report></span> mOsm/kg<br>
+OSMOLAL GAP (measured − calculated) = <span id=osmolal_gap_report></span> mOsm/kg<br>
+Use the reference interval from the reporting laboratory.<br>
 </p>
 
 <p>
 Osmolal gap is the difference between measured serum osmolality and calculated serum osmolality.
-It is typically calculated as: OG = measured serum osmolality - (2 X serum sodium + serum glucose/18] + serum urea/2.8/])
-Where:<br>
-2 X serum sodium + serum glucose + serum urea = the calculated serum osmolality and all measures are in mmol/L.
-OG = osmolal gap<br>
-In US customary units the calculated osmolarity is: ( 2 x sodium ) + glucose/18 + BUN/2.8.
-A normal osmolal gap is < 12 mmol/L.</p>
-  <p>&copy; 2024. Stephen Z. fadem, M.D., FASN. All rights reserved.
+Calculated osmolality = 2 × sodium (mmol/L) + glucose (mg/dL) / 18 + BUN (mg/dL) / 2.8.<br>
+Use blood urea nitrogen (BUN) in mg/dL for this calculator.</p>
+  <p>&copy; 2024. Stephen Z. Fadem, M.D., FASN. All rights reserved.
 </form>
 <dtml-var calc_footer>
