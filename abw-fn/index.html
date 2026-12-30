@@ -23,136 +23,136 @@ html::before{content:"";display:block;height:56px}
                 h1 {font-size:22px;}
                 h2 {font-size:18px;}
                 h3 {font-size:16px;}
-                h4 (font-size:15px;}
-                h5 (font-size:14px;}
-                h6 {font-size:12px:}
+                h4 {font-size:15px;}
+                h5 {font-size:14px;}
+                h6 {font-size:12px;}
   
 
   
 
+
+.sbw {width:648px;max-width:calc(100vw - 38px);table-layout:fixed;border-collapse:collapse;text-align:center;background:#e9ecf3}
+.sbw th,.sbw td {border:1px solid white;height:29px;padding:0;font-size:clamp(12px,3.6vw,16px)}
+.sbw tbody tr:nth-child(even),.sbw thead tr:last-child {background:#d0d7e6}
+.sbw thead tr:first-child th,.sbw thead th:first-child,.sbw tbody th {background:#567eaf;color:white;font-weight:bold}
+.sbw tbody tr:nth-child(even) th,.sbw thead tr:last-child th:first-child {background:#7396be}
   </style> 
 
-<script language="JavaScript">
-   var val;
-        function round2(num){
-                         return Math.round(num*10)/10
+<script>
+function measurement(field) {
+    const text = field.value.trim();
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
+    const value = Number(text);
+    return Number.isFinite(value) ? value : NaN;
+}
 
-                                };
-        function round(num){
-                         return Math.round(num*100)/100
+function rounded(value, places) {
+    const scale = 10 ** places;
+    // Guard half-unit ties against floating-point noise from unit conversions.
+    const scaled = value * scale;
+    return Math.round(scaled + 8 * Number.EPSILON * Math.abs(scaled)) / scale;
+}
 
-                                };
-        function round1(num){
-                         return Math.round(num*10000)/10000
-
-                                };
-
- function radio_val(items,defaultVal) {
-        
-         
-        for( var i = 0; i < items.length; i++) {
-              
-                if (items[i].checked) return items[i].value;
-      }
-        return defaultVal;
+function abw(form) {
+    const actual = measurement(form.actual);
+    const standard = measurement(form.standard);
+    const pounds = form.kg_p.value === '1';
+    const kgPerPound = 0.45359237;
+    const inPounds = weight => pounds ? weight : weight / kgPerPound;
+    // KDOQI 2000, Guideline 12, Equation 1. Both inputs use the same unit.
+    const adjusted = actual + 0.25 * (standard - actual);
+    const percent = actual / standard * 100;
+    const values = {
+        adj_report: adjusted,
+        percent_report: percent,
+        act_lb_report: inPounds(actual),
+        std_lb_report: inPounds(standard),
+        adj_lb_report: inPounds(adjusted)
+    };
+    const valid = actual > 0 && standard > 0 &&
+        Object.values(values).every(value => Number.isFinite(rounded(value, 2)));
+    for (const [id, value] of Object.entries(values)) {
+        document.getElementById(id).textContent = valid ? rounded(value, 2) : '—';
     }
-
-
-
-function abw(form,actual,standard,kg_p) {
-var kg_p = (radio_val(form.kg_p,0) > 0);
-
-var act=form.actual.value
-var std=form.standard.value
-var kg = (kg_p ? .45 : 1.0)
-
-
-act=act*kg
-std=std*kg 
-var act_lb=act
-var std_lb=std
-
-var adj =eval(std)-eval(act)
-//alert('adjusted'+ adj+' std '+std+    'act' +act)
-adj=.25*adj
-adj=eval(act)+eval(adj)
-var adj_lb=adj/kg
-
-adj=adj/kg
-adj=round(adj)
-
-
-if (kg_p >0){
-act_lb=Number(form.actual.value)
-std_lb=Number(form.standard.value)
-adj_lb=adj_lb*1
+    for (const id of ['actual_unit', 'standard_unit', 'adjusted_unit']) {
+        document.getElementById(id).textContent = pounds ? 'lb' : 'kg';
+    }
+    document.getElementById('table_hint').hidden = !pounds;
 }
-else {
-std_lb=std_lb*2.2
-act_lb=act_lb*2.2
-act_lb=round(act_lb)
-std_lb=round(std_lb)
-adj=round(adj)
-adj_lb=adj_lb*2.2
-}
-adj_lb=round(adj_lb)
-act_lb=round(act_lb)
-std_lb=round(std_lb)
 
-
-//alert (act_lb+ ''+std_lb+''+adj_lb)
-var percent=act/std
-
-percent=100*percent
-percent=round(percent)
-document.getElementById('adj_report').innerHTML=adj
-document.getElementById('percent_report').innerHTML=percent
-document.getElementById('act_lb_report').innerHTML=act_lb
-document.getElementById('std_lb_report').innerHTML=std_lb
-document.getElementById('adj_lb_report').innerHTML=adj_lb
- 
-}
+window.addEventListener('pageshow', () => abw(document.getElementById('dryweight')));
 </script>
 
 
 </head>
 
-<center><h1 style="text-align:center;"> FRAMES AND NHANES</h1>
+<center><h1 style="text-align:center;"> ADJUSTED DRY WEIGHT &amp; NHANES II</h1>
 
 <p style="text-align:center;">by Stephen Z. Fadem, M.D., FACP, FASN</p>
 <div style="padding:5px;margin:5px;spacing:5px;display:block;text-align:left;max-width:600px;";>
-<FORM>
-Kilograms<input type=radio name=kg_p value=0 onCheck="abw(this.form)" CHECKED>
-Pounds<input type=radio name=kg_p value=1 onCheck="abw(this.form)"><br>
-Actual Dry Weight<input type=text name=actual size=6 value=80 onKeyUp="abw(this.form)">
-Standard Weight (NHANES2)<input type=text name=standard size=6 value=68 onKeyUp="abw(this.form)"><br>
-Adjusted Weight = abw + (sbw - abw) * 0.25 = <span id=adj_report>???</span><br>
+<FORM id="dryweight" onsubmit="return false">
+Kilograms<input aria-label="Kilograms" type=radio name=kg_p value=0 onchange="abw(this.form)" CHECKED>
+Pounds<input aria-label="Pounds" type=radio name=kg_p value=1 onchange="abw(this.form)"><br>
+Actual Dry Weight (<span id="actual_unit">kg</span>)<input type=text name=actual aria-label="Actual dry weight" inputmode="decimal" size=6 value=80 oninput="abw(this.form)">
+Standard Weight (<span id="standard_unit">kg</span>)<input type=text name=standard aria-label="Standard weight" inputmode="decimal" size=6 value=68 oninput="abw(this.form)"><br>
+<span id="table_hint" hidden>Both tables list kilograms. Convert the standard weight to pounds before entering it here.<br></span>
+Adjusted Weight = abw + (sbw - abw) * 0.25 = <span id=adj_report>—</span> <span id="adjusted_unit">kg</span><br>
 <hr>
-POUNDS: actual body weight:<span id=act_lb_report>???</span> 
-standard body weight:<span id=std_lb_report>???</span> 
-adjusted body weight:<span id=adj_lb_report>???</span>
+POUNDS: actual dry weight:<span id=act_lb_report>—</span> 
+standard body weight:<span id=std_lb_report>—</span> 
+adjusted body weight:<span id=adj_lb_report>—</span>
 <hr>
-Percent standard body weight = abw*100/sbw = <span id=percent_report>???</span></br>
-<p>(Use adjusted edema-free body weight for dialysis patients who are less than 95% or greater than 115% of standard body weight from table below. Ref <a href="http://www.kidney.org/professionals/kdoqi/guidelines_updates/nut_a12.html">NKF K/DOQI</a>)</p>
+Percent standard body weight = abw * 100 / sbw = <span id=percent_report>—</span>%<br>
+<p>(For maintenance dialysis, the 2000 guideline suggests considering adjusted dry weight below 95% or above 115% of standard weight. See <a href="https://kidneyfoundation.cachefly.net/professionals/KDOQI/guidelines_nutrition/nut_a12.html">NKF K/DOQI 2000, Guideline 12</a>)</p>
 <hr>
-abbreviations: standard body weight=sbw; actual body weight=abw
+abbreviations: standard body weight=sbw; actual dry weight=abw
 <input onClick=abw(this.form) type=button value=go><br>
-<a href="http://szf.com/touchcalc/calculators/height_wrist" target="_BLANK">CALCULATE FRAME SIZE</a><br></br>
-<h2>STANDARD BODY WEIGHT - FEMALES</h2>
-
-<img  src="../assets/img/1e9c3c_27dca6ee5bd946e598e2dbef828acc78_mv2.jpg"><br></br>
-<h2>STANDARD BODY WEIGHT - MALES</h2>
-
-<img style="float.right;margin:20px:" src="../assets/img/1e9c3c_8c303a68cfcc4bb1ae62d098bc450a62_mv2.jpg"><br>
-*Estimated with linear regression formula<br>
-From Standard Body Weight NHANES 2 Tables<br>
-
+<a href="https://kidneyfoundation.cachefly.net/professionals/KDOQI/guidelines_nutrition/nut_appx07a.html">NHANES II frame size by elbow breadth (Table 2)</a><br></br>
+<h2>STANDARD BODY WEIGHT - FEMALES (kg)</h2>
+<table class="sbw" aria-label="Standard weight in kilograms for women">
+<thead><tr><th scope="col">CM</th><th scope="col">IN</th><th colspan="3" scope="colgroup">25–54 years</th><th colspan="3" scope="colgroup">55–74 years</th></tr>
+<tr><th colspan="2">FRAME</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th></tr></thead>
+<tbody>
+<tr><th scope="row">147</th><th scope="row">58</th><td>52</td><td>63</td><td>86*</td><td>54</td><td>57</td><td>92</td></tr>
+<tr><th scope="row">150</th><th scope="row">59</th><td>53</td><td>66</td><td>78</td><td>55</td><td>62</td><td>78</td></tr>
+<tr><th scope="row">152</th><th scope="row">60</th><td>53</td><td>60</td><td>87</td><td>54</td><td>65</td><td>78</td></tr>
+<tr><th scope="row">155</th><th scope="row">61</th><td>54</td><td>61</td><td>81</td><td>56</td><td>64</td><td>79</td></tr>
+<tr><th scope="row">157</th><th scope="row">62</th><td>55</td><td>61</td><td>81</td><td>58</td><td>64</td><td>82</td></tr>
+<tr><th scope="row">160</th><th scope="row">63</th><td>55</td><td>62</td><td>83</td><td>58</td><td>65</td><td>80</td></tr>
+<tr><th scope="row">163</th><th scope="row">64</th><td>57</td><td>62</td><td>79</td><td>60</td><td>66</td><td>77</td></tr>
+<tr><th scope="row">165</th><th scope="row">65</th><td>60</td><td>63</td><td>81</td><td>60</td><td>67</td><td>80</td></tr>
+<tr><th scope="row">168</th><th scope="row">66</th><td>58</td><td>63</td><td>75</td><td>68</td><td>66</td><td>82</td></tr>
+<tr><th scope="row">170</th><th scope="row">67</th><td>59</td><td>65</td><td>80</td><td>61*</td><td>72</td><td>80</td></tr>
+<tr><th scope="row">173</th><th scope="row">68</th><td>62</td><td>67</td><td>76</td><td>61*</td><td>70</td><td>79</td></tr>
+<tr><th scope="row">175</th><th scope="row">69</th><td>63*</td><td>68</td><td>79</td><td>62*</td><td>72*</td><td>85*</td></tr>
+<tr><th scope="row">178</th><th scope="row">70</th><td>64*</td><td>70</td><td>76</td><td>63*</td><td>73*</td><td>85*</td></tr>
+</tbody></table>
+<h2>STANDARD BODY WEIGHT - MALES (kg)</h2>
+<table class="sbw" aria-label="Standard weight in kilograms for men">
+<thead><tr><th scope="col">CM</th><th scope="col">IN</th><th colspan="3" scope="colgroup">25–54 years</th><th colspan="3" scope="colgroup">55–74 years</th></tr>
+<tr><th colspan="2">FRAME</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th></tr></thead>
+<tbody>
+<tr><th scope="row">157</th><th scope="row">62</th><td>64</td><td>68</td><td>82</td><td>61</td><td>68</td><td>77*</td></tr>
+<tr><th scope="row">160</th><th scope="row">63</th><td>61</td><td>71</td><td>83</td><td>62</td><td>70</td><td>80</td></tr>
+<tr><th scope="row">163</th><th scope="row">64</th><td>66</td><td>71</td><td>84</td><td>63</td><td>71</td><td>77</td></tr>
+<tr><th scope="row">165</th><th scope="row">65</th><td>66</td><td>74</td><td>79</td><td>70</td><td>72</td><td>79</td></tr>
+<tr><th scope="row">168</th><th scope="row">66</th><td>67</td><td>75</td><td>84</td><td>68</td><td>74</td><td>80</td></tr>
+<tr><th scope="row">170</th><th scope="row">67</th><td>71</td><td>77</td><td>84</td><td>69</td><td>78</td><td>85</td></tr>
+<tr><th scope="row">173</th><th scope="row">68</th><td>71</td><td>78</td><td>86</td><td>70</td><td>78</td><td>83</td></tr>
+<tr><th scope="row">175</th><th scope="row">69</th><td>74</td><td>78</td><td>89</td><td>75</td><td>77</td><td>84</td></tr>
+<tr><th scope="row">178</th><th scope="row">70</th><td>75</td><td>81</td><td>87</td><td>76</td><td>80</td><td>87</td></tr>
+<tr><th scope="row">180</th><th scope="row">71</th><td>76</td><td>81</td><td>91</td><td>69</td><td>84</td><td>84</td></tr>
+<tr><th scope="row">183</th><th scope="row">72</th><td>74</td><td>84</td><td>91</td><td>76*</td><td>81</td><td>90</td></tr>
+<tr><th scope="row">185</th><th scope="row">73</th><td>79*</td><td>85</td><td>93</td><td>78*</td><td>88</td><td>88</td></tr>
+<tr><th scope="row">188</th><th scope="row">74</th><td>80*</td><td>88</td><td>92</td><td>77*</td><td>95</td><td>89</td></tr>
+</tbody></table>
+<p>* Estimated by linear regression. S, M and L indicate small, medium and large frames.</p>
+<a href="https://kidneyfoundation.cachefly.net/professionals/KDOQI/guidelines_nutrition/nut_appx07a.html#table3">NHANES II, 50th percentile, KDOQI Appendix VII, Tables 3–8</a><br>
 Frisancho AR. New standards of weight and body composition by frame size and height for assessment of nutritional status of adults and the elderly. <a href="http://www.ncbi.nlm.nih.gov/pubmed/6486088?ordinalpos=3&itool=EntrezSystem2.PEntrez.Pubmed.Pubmed_ResultsPanel.Pubmed_RVDocSum">Am J Clin Nutr. 1984 Oct;40(4):808-19.</a>
 
 <ol>
-  <li><a href="../abw/">Adjust body
-    weight by frame, height, and gender</a></li>
-  <li><a href="../abw-fn/">Look up body frame from NHANES2 tables</a></li>
+  <li><a href="../hamwi/">Estimate ideal body weight with the Hamwi formula</a></li>
+  <li><a href="../abw-fn/">Look up NHANES II standard weight and calculate adjusted dry weight</a></li>
     <li><a href="../frame/">Calculate frame from height and wrist circumference</a></li>
   </ol>
 

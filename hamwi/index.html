@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ABW - Adjusted Body Weight | zkidney</title>
+<title>Hamwi - Ideal Body Weight | zkidney</title>
 <link rel="canonical" href="https://www.zkidney.com/hamwi">
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 <style>
@@ -43,243 +43,99 @@ html::before{content:"";display:block;height:56px}
            }
 
   </style>          
-<script language="Javascript">
- 
-//library - begin
-       var feet=0;
-        var inches=0;
-        var centimeters=0;
-        var kilograms=0;
-       var cm=0;
-     
-
-function open_tc() 
-
-
-{
-window.open("http://touchcalc.com/","hoverwindow","toolbar=yes,width=800,height=500, resizable=yes,scrollbars=yes");
-}
-    
-
-
-function addCommas(nStr)//formats string values with commas;
-{
-	nStr += '';
-	x = nStr.split('.');
-	x1 = x[0];
-	x2 = x.length > 1 ? '.' + x[1] : '';
-	var rgx = /(\d+)(\d{3})/;
-	while (rgx.test(x1)) {
-		x1 = x1.replace(rgx, '$1' + ',' + '$2');
-	}
-	return x1 + x2;
+<script>
+function measurement(field) {
+    const text = field.value.trim();
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) return NaN;
+    const value = Number(text);
+    return Number.isFinite(value) ? value : NaN;
 }
 
+function rounded(value, places) {
+    const scale = 10 ** places;
+    // Guard half-unit ties against floating-point noise from unit conversions.
+    const scaled = value * scale;
+    return Math.round(scaled + 8 * Number.EPSILON * Math.abs(scaled)) / scale;
+}
 
-     var val;
-        function round2(num){
-                         return Math.round(num*10)/10
+function heightInches() {
+    const feet = measurement(document.getElementById('feet'));
+    const extra = document.getElementById('inches');
+    const inches = extra.value.trim() === '' ? 0 : measurement(extra);
+    return Number.isInteger(feet) && feet > 0 && inches >= 0 && inches < 12
+        ? feet * 12 + inches : NaN;
+}
 
-                                };
-        function round(num){
-                         return Math.round(num*100)/100
-
-                                };
-        function round1(num){
-                         return Math.round(num*10000)/10000
-
-                                };
-
- function radio_val(items,defaultVal) {
-        
-         
-        for( var i = 0; i < items.length; i++) {
-              
-                if (items[i].checked) return items[i].value;
-      }
-        return defaultVal;
+function switchHeight(form) {
+    const cm = document.getElementById('centimeters');
+    if (form.height_metric_p.value === '1') {
+        const height = heightInches();
+        cm.value = Number.isFinite(height) ? rounded(height * 2.54, 8) : '';
+    } else {
+        const height = rounded(measurement(cm) / 2.54, 8);
+        const valid = Number.isFinite(height) && height > 0;
+        document.getElementById('feet').value = valid ? Math.floor(height / 12) : '';
+        document.getElementById('inches').value = valid ? rounded(height % 12, 8) : '';
     }
-
-
-function isEmpty(aTextField){
-var re = /\s/g; //Match any white space including space, tab, form-feed, etc. 
-var str = aTextField.replace(re, "");
-if (str.length == 0) {
-return true;
-} else {return false;}
+    calculate(form);
 }
 
-
-        function inchesCalc(inches)
-            {
-           cm=inches*2.54;
-           return cm;
-           }
-         
-         function feetCalc(feet)
-         {
-         inches=feet*12;
-         cm=inches*2.54;
-         return cm;
-         }
-
-function getTheDay(day) {
-//var DAYNAMES=newArray(7);
-day.DAYNAMES= ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-return day.DAYNAMES[day.getUTCDay()];
-}
-
-function getTheMonth(mnth) {
-//var MONTH=new Array(12);
-mnth.MONTH=["January","February","March","April","May","June","July","August","September","October","November","December"];
-return mnth.MONTH[mnth.getUTCMonth()];
-}
-         
-
- function kilogramsCalc(lb)
-        {
-        kilograms=lb*.45;
-        return kilograms; 
-        }
-
-//library end  
-
-
-function height_hamwi(ht1) {
-   ht1=ht1-5
-   if (ht1<0)
-    {
-    ht1=0
-    return ht1 
+function calculate(form) {
+    const metric = form.height_metric_p.value === '1';
+    for (const id of ['feet', 'inches', 'ft_span', 'in_span']) {
+        document.getElementById(id).style.display = metric ? 'none' : 'inline';
     }
-    else 
-       {
-    return ht1
-       }
+    for (const id of ['centimeters', 'cm_span']) {
+        document.getElementById(id).style.display = metric ? 'inline' : 'none';
     }
-
-function calculate(form,height_metric_p,weight_metric_p,gender_sex_p,feet,frame_value, inches, centimeters)
-
-{
-       var gender_sex_p = (radio_val(form.gender_sex_p,0) > 0); // default male
-       var weight_metric_p = (radio_val(form.weight_metric_p,0) > 0); // default pounds
-       var height_metric_p = (radio_val(form.height_metric_p,0) > 0); //default feet and inches
-       var fv = form.frame_value.value // default Medium 
-
- 
-
- 
- if (height_metric_p>0)  
-         
-                {
-              cm=form.centimeters.value
-              document.getElementById("cm_span").style.display="inline";
-              document.getElementById("ft_span").style.display="none";
-              document.getElementById("in_span").style.display="none";
-              document.getElementById("centimeters").style.display="inline";
-              document.getElementById("feet").style.display="none";
-              document.getElementById("inches").style.display="none";
-                }
-           else     {
-        feet=form.feet.value
-        inches=form.inches.value
-         
-        feet= feet*12
-        inches=eval(feet)+eval(inches)
-        
-        cm=inches*2.54
-        document.getElementById("feet").style.display="inline";
-        document.getElementById("inches").style.display="inline";
-        document.getElementById("centimeters").style.display="none";
-        document.getElementById("cm_span").style.display="none";
-        document.getElementById("ft_span").style.display="inline";
-        document.getElementById("in_span").style.display="inline";
-          }
-
-
-mf=gender_sex_p
-
-ht=cm
-
-ht=ht/2.54  //converts cm to inches
-ht1=parseInt(ht/12)//integer
-ht=ht/12  //converts to feet
-var ht2= ht-ht1
-
-ht2=ht2*12
-
-//alert ('ht in inches'+ht +'integer '+ht1+' remainder'+ht2)
-
-if (mf>0) {
-ht1=height_hamwi(ht1)
-weight=5*(ht1 + ht2)
-weight=weight+100
-//alert ('female'+weight+'ht1 first five' +ht1+'ht2  remainder'+ht2)
-                 }
-else { 
-ht1=height_hamwi(ht1)
-
-weight=6*(ht1+ht2)
-weight=weight+106
-
+    const height = metric ? measurement(document.getElementById('centimeters')) / 2.54 : heightInches();
+    const female = form.gender_sex_p.value === '1';
+    const base = female ? 100 : 106;
+    const perInch = female ? 5 : 6;
+    const pounds = (base + perInch * (height - 60)) * Number(form.frame_value.value);
+    const result = rounded(form.weight_metric_p.value === '1' ? pounds * 0.45359237 : pounds, 1);
+    document.getElementById('weight_unit').textContent = form.weight_metric_p.value === '1' ? 'kg' : 'lb';
+    document.getElementById('weight_report').textContent = Number.isFinite(result) && result > 0 ? result : '—';
 }
 
-
-weight=weight*fv
-        
-
-wmp=weight_metric_p
-
-if (wmp>0) {
-weight =weight*.45//pounds
-
-//alert (weight+ 'should be pounds')
-        }
-else {
-weight=weight //pounds
-//alert (weight+'should be kilograms')
-                    }
-document.getElementById('weight_report').innerHTML=round2(weight)   ;
-}
- 
+window.addEventListener('pageshow', () => calculate(document.getElementById('bodyweight')));
 </script>
 </head>
 
-<body onload="window.setInterval('calculate()',250)";>
+<body>
 
-<h1 style="text-align:center;">Adjusted Body Weight</h1>
+<h1 style="text-align:center;">Ideal Body Weight</h1>
   <h3 style="text-align:center;">HAMWI FORMULA</h3>
 <p style="text-align:center;font-decoration:italic;">programmed by Stephen Z. Fadem, M.D., FACP, FASN</p>
 
-<form id=bodyweight name=bodyweight>
+<form id=bodyweight name=bodyweight onsubmit="return false">
 
 
-  <p>WEIGHT: <span style="font-weight:bold;" id="weight_report">???</span>&nbsp;pounds
-<input type="radio" name="weight_metric_p" value=0 checked onClick=calculate(this.form)>&nbsp;kilograms<input type="radio" name="weight_metric_p" onClick=calculate(this.form) value=1></p>
+  <p>WEIGHT: <span style="font-weight:bold;" id="weight_report">—</span> <span id="weight_unit">lb</span>&nbsp;&nbsp;
+<label><input type="radio" name="weight_metric_p" aria-label="Pounds" value=0 checked onchange=calculate(this.form)> pounds</label>&nbsp;
+<label><input type="radio" name="weight_metric_p" aria-label="Kilograms" value=1 onchange=calculate(this.form)> kilograms</label></p>
 
-<p>GENDER:&nbsp;Male&nbsp;<input type="radio" name="gender_sex_p" onClick=calculate(this.form) value=0 checked>&nbsp; Female<input type="radio" name="gender_sex_p" onClick=calculate(this.form) value=1></p>
+<p>GENDER:&nbsp;Male&nbsp;<input type="radio" name="gender_sex_p" aria-label="Male" onchange=calculate(this.form) value=0 checked>&nbsp; Female<input type="radio" name="gender_sex_p" aria-label="Female" onchange=calculate(this.form) value=1></p>
 
-<p>METRIC:&nbsp;
-<input id=feet size=2 value=5 onKeyUp=calculate(this.form)><span id=ft_span>&nbsp;ft</span><input id=inches size=3 value=9 onKeyUp=calculate(this.form)>&nbsp;
-<span id=in_span>&nbsp;in</span><input id=centimeters size=4 onKeyUp=calculate(this.form) value=175>&nbsp;<span id=cm_span>&nbsp;cm</span></p>
+<p>HEIGHT:&nbsp;
+<input id=feet aria-label="Feet" inputmode="decimal" size=2 value=5 oninput=calculate(this.form)><span id=ft_span>&nbsp;ft</span><input id=inches aria-label="Inches" inputmode="decimal" size=3 value=9 oninput=calculate(this.form)>&nbsp;
+<span id=in_span>&nbsp;in</span><input id=centimeters aria-label="Centimeters" inputmode="decimal" size=7 oninput=calculate(this.form) value=175.26>&nbsp;<span id=cm_span>&nbsp;cm</span></p>
 
-<p>Inches<input type="radio" name="height_metric_p" onClick=calculate(this.form) value=0 checked>&nbsp;Centimeters&nbsp;<input type="radio" name="height_metric_p" onClick=calculate(this.form) value=1>
+<p>Feet and inches<input type="radio" name="height_metric_p" aria-label="Feet and inches" onchange=switchHeight(this.form) value=0 checked>&nbsp;Centimeters&nbsp;<input type="radio" name="height_metric_p" aria-label="Centimeters" onchange=switchHeight(this.form) value=1>
 </p>
 
-<p>FRAME <select name=frame_value onChange=calculate(this.form)>
+<p>FRAME <select aria-label="Frame" name=frame_value onChange=calculate(this.form)>
       <option value=".9">LIGHT</option>
       <option value="1" SELECTED>MEDIUM</option>
       <option value="1.1">LARGE</option>
       </select>
 
 
-<p>ADJUSTED BW = ACTUAL DRY WEIGHT +((STANDARD BW - EDEMA FREE BW) * 0.25)</p>
- <p> This value is calculated from frame size, height, and gender based on Standard body weights in NHANES 2 data. Refer to <a href="../abw-fn/">Frames & Nhanes</a> </p>
-<p>Reference: Frisancho AR. New standards of weight and body composition by frame size and height for assessment of nutritional status of adults and the elderly. Am J Clin Nutr. 1984 Oct;40(4):808-19.</p>
+<p>At 5 ft (152.4 cm), start with 106 lb for men or 100 lb for women. For each inch (2.54 cm) above or below 5 ft, add or subtract 6 lb for men or 5 lb for women.</p>
+<p>Subtract 10% for a light frame or add 10% for a large frame. The adult Hamwi estimate is separate from the NHANES II standard weight used for dialysis.</p>
 <ol>
-  <li><a href="../abw/">Adjust body
-    weight by frame, height, and gender</a></li>
-  <li><a href="../abw-fn/">Look up body frame from NHANES2 tables</a></li>
+  <li><a href="../hamwi/">Estimate ideal body weight with the Hamwi formula</a></li>
+  <li><a href="../abw-fn/">Look up NHANES II standard weight and calculate adjusted dry weight</a></li>
     <li><a href="../frame/">Calculate frame from height and wrist circumference</a></li>
   </ol>
 
