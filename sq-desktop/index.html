@@ -178,10 +178,18 @@ return true;
 
          var form;
         form = document.getElementById('sq_form');
-          var alb = form.alb.value;
+          var alb = Number(form.alb.value);
+          var years = Number(form.age.value);
+          const answered = ["sq_p","dementia_p","pvd_p"].every(key =>
+            form.querySelector('input[name="'+key+'"]:checked'));
+          if (!answered || !(alb > 0 && Number.isFinite(alb)) || !(years > 0 && Number.isFinite(years))) {
+            ["xbeta","six","twelve","eighteen"].forEach(key =>
+              document.getElementById(key+"_report").textContent="—");
+            return;
+          }
           if (alb < 2.5) {alb=2.5;}
           else if (alb > 4.0) {alb=4.0;}
-          var age = form.age.value;
+          var age = years;
            //alert(alb)
           var sq_p = (radio_val(form.sq_p,0) > 0); // non surprised;
           var dementia_p=(radio_val(form.dementia_p,0) > 0); // has dementia;
@@ -199,16 +207,16 @@ var sixmonths=Math.pow(0.57921,xbeta1)
 var twelvemonths=Math.pow(0.24999,xbeta1)
 var eighteenmonths=Math.pow(0.09187,xbeta1)
 document.getElementById('xbeta_report').innerHTML=Math.round(xbeta*10000)/10000;
-document.getElementById('six_report').innerHTML=Math.round(sixmonths*100)/1;
-document.getElementById('twelve_report').innerHTML=Math.round(twelvemonths*100)/1;
-document.getElementById('eighteen_report').innerHTML=Math.round(eighteenmonths*100)/1;
+document.getElementById('six_report').innerHTML=Math.round(sixmonths*100)+"%";
+document.getElementById('twelve_report').innerHTML=Math.round(twelvemonths*100)+"%";
+document.getElementById('eighteen_report').innerHTML=Math.round(eighteenmonths*100)+"%";
 //alert("6 months:"+sixmonths+"  12 months:"+twelvemonths+"  18months:"+eighteenmonths)
 }
  
  
  //-->
 </script>
-<BODY BGCOLOR="#FFFFFF" onload="window.setInterval('calculate_sq()',250);">
+<BODY BGCOLOR="#FFFFFF" onload="calculate_sq()">
 
 <fieldset id="fieldset_style">
 <dtml-var iphone_header>
@@ -219,7 +227,7 @@ document.getElementById('eighteen_report').innerHTML=Math.round(eighteenmonths*1
 <h3 style="text-align:center;">by Stephen Z. Fadem, M.D. FASN</h3>
 
 
-<form id="sq_form" form name="form">
+<form onsubmit="return false" oninput="calculate_sq()" onchange="calculate_sq()" id="sq_form" form name="form">
 
 
 
@@ -241,9 +249,9 @@ PERIPHERAL VASCULAR DISEASE<BR>
 <INPUT TYPE="radio" name="pvd_p" value="1" >My patient HAS peripheral vascular disease.<br>
 <INPUT TYPE="radio" name="pvd_p" value="0" CHECKED>My patient does NOT have peripheral vascular disease.<br><br>
 XBETA:  <span id="xbeta_report">???</span><br>
-Predicted Six Month Survival:  <span id="six_report">???</span>%<br>
-Predicted Twelve Month Survival:  <span id="twelve_report">???</span>%<br>
-Predicted Eighteen Month Survival:  <span id="eighteen_report">???</span>%<br><br>
+Predicted Six Month Survival:  <span id="six_report">—</span><br>
+Predicted Twelve Month Survival:  <span id="twelve_report">—</span><br>
+Predicted Eighteen Month Survival:  <span id="eighteen_report">—</span><br><br>
 <p>REFERENCE:Cohen  LM, Ruthhazer R, Moss AH, Germain MJ. Predicting Six-Month Mortality for Patients who are on Maintenance Hemodialysis<br>
 <a href="https://www.ncbi.nlm.nih.gov/sites/entrez?db=pubmed&term=19965531" target="_blank">
 Clin J Am Soc Nephrol.</a>2010 Jan;5(1):72-9. <br>

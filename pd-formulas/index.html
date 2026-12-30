@@ -157,190 +157,60 @@ function addCommas(nStr)//formats string values with commas;
 
  var form;
         form = document.getElementById('ktv_form');
-function pd_ktv(form,weight,height,age,gender_sex_p,height_metric_p,feet,inches,centimeters,urine_day_vol,urine_urea_nitrogen,dialysate_day_vol,dialysate_urea_nitrogen,bun,si_metric_p,cwp_p)    {
-         
-         var gender_sex_p = (radio_val(form.gender_sex_p,0) > 0); // default male;         
-         var mf=gender_sex_p;
-         var age=form.age.value;
-         var inches=0
-         var feet=0
-         var centimeters=0
-         var uv=form.urine_day_vol.value
-         var uun=form.urine_urea_nitrogen.value
-         var dv=form.dialysate_day_vol.value
-         var dun=form.dialysate_urea_nitrogen.value
-         var bun=form.bun.value
-         var mgsi="mg/dL"
-         var si_metric_p=(radio_val(form.si_metric_p,1) > 0); //default mg
-         
-         var cwp_p = document.getElementById('cwp_p').checked;
-         
-         if (cwp_p == true) {
-                        bun=bun*107/100;}
-          else {
-                     bun=bun*1;
-         }
-		       
-         
-        
-         
-        inches = form.inches.value;
-         feet = form.feet.value;
-         var centimeters=form.centimeters.value;
-         var height_metric_p = (radio_val(form.height_metric_p,0) > 0); //default feet and inches
-         var height=0;
-
- if (si_metric_p > 0)
-             {
-            var bun1=bun;
-            mgsi='mg/dL';
-             }
-else 
-            {
-           var bun1=bun;
-           var  uun=uun/2.8; 
-            var bun=bun/2.8;
-            var dun=dun/2.8
-            mgsi='mmol/L';
-            }
-               
-
-
-
-
- if (height_metric_p > 0)  
-         
-                {
-        inches = form.inches.value;
-        feet = form.feet.value;
-        feet= eval(feet*12);
-        inches=eval(feet)+eval(inches);
-        centimeters=inches*2.54;
-        height=centimeters;
-                 
-        document.getElementById("feet").style.display="inline";
-        document.getElementById("inches").style.display="inline";
-        document.getElementById("centimeters").style.display="none";
-      
-        document.getElementById("cms_span").style.display="none";
-        
-        document.getElementById("ft_span").style.display="inline";
-        document.getElementById("in_span").style.display="inline";
-                } else
-                {
-        centimeters=form.centimeters.value;
-        centimeters=centimeters*1;
-        document.getElementById("centimeters").style.display="inline";
-        document.getElementById("feet").style.display="none";
-        document.getElementById("inches").style.display="none";
-        document.getElementById("cms_span").style.display="inline";
-        
-        document.getElementById("ft_span").style.display="none";
-        document.getElementById("in_span").style.display="none";
-        height=centimeters;
-        
-                }
-          
-         var weight = form.weight.value;
-        
-         var watson1m=2.447;
-         watson1m=watson1m-0.09516*age;
-         var watson2m=0.1074*height;
-         var watson3m=0.3362*weight;
-         var watsonm=watson1m+watson2m+watson3m;
-         var watson1f=-2.097;
-         var watson2f=0.1069*height;
-         var watson3f=0.2466*weight;
-         var watsonf=watson1f+watson2f+watson3f
-         if (mf>0) { 
-           watson=watsonm
-                           } else 
-                           {
-           watson=watsonf
-                           }
-         var dubois1=Math.pow(weight,0.425)
-         var dubois2=Math.pow(height,0.725)
-         var dubois=dubois1*dubois2
-        dubois=dubois*0.007184;
-        var humem1=0.194786*height;
-        var humem2=0.296785*weight;
-        var humem3=14.012934;
-        var humem=eval(humem1+humem2-humem3);
-        var humef1=0.34454*height;
-        var humef2=0.183809*weight;
-        var humef3=35.270121;
-        var humef=eval(humef1+humef2-humef3);
- if (mf>0) { 
-           hume=humem
-                           } else 
-                           {
-           hume=humef
-                           }
-          
-          if (uv <= 100) {
-         uv=0;
-         }
-
-         
-         var validBody=weight>0 && height>0 && age>0 && Number.isFinite(+height) && Number.isFinite(+weight) && Number.isFinite(+age);
-         var validBun=bun>0 && Number.isFinite(+bun);
-         var rkf=uun/bun
-         rkf =rkf*uv;
-         rkf=rkf/1440
-         var rkf_raw=rkf
-         var corr=1.73/dubois;
-         rkf=rkf*corr;
-          
-          
-        dun=eval(dun/bun); //dialysate/blood ratio
-       
-         
-          var cld=eval(dv*dun);
-          
-          cld=eval(cld*7); //converts to l/week
-          var cld_uncorr=cld;
-          cld=cld*corr;
-
-       
-          
-          var rkf1=rkf*10.080;//converts resid fx to min per week, then to liters
-         var pd_ktv=eval(cld)+eval(rkf1);
-       var pd_ktvwatson=pd_ktv/watson;
-       var pd_ktvhume=pd_ktv/hume;
-       
-       document.getElementById('meters_report').innerHTML=Math.round(height)/100;
-       document.getElementById('uv_liters_report').innerHTML=Math.round(uv)/1000
-       document.getElementById('rkf_raw_report').innerHTML=(validBun && Number.isFinite(rkf_raw)) ? Math.round(rkf_raw*10)/10 : "—";
-       document.getElementById('rkf_report').innerHTML=(validBody && validBun && Number.isFinite(rkf)) ? Math.round(rkf*10)/10 : "—";
-       document.getElementById('dialysate_clearanceUncorr_report').innerHTML=(validBun && Number.isFinite(cld_uncorr)) ? Math.round(cld_uncorr*100)/100 : "—";
-       document.getElementById('dialysate_clearanceCorr_report').innerHTML=(validBody && validBun && Number.isFinite(cld)) ? Math.round(cld*100)/100 : "—";
-       document.getElementById('bun_report').innerHTML=''+Math.round(bun1*1)/1+mgsi+'';
-       document.getElementById('pd_ktvwatson_report').innerHTML=(validBody && validBun && Number.isFinite(pd_ktvwatson)) ? Math.round(pd_ktvwatson*100)/100 : "—"
-       document.getElementById('pd_ktvhume_report').innerHTML=(validBody && validBun && Number.isFinite(pd_ktvhume)) ? Math.round(pd_ktvhume*100)/100 : "—"
-       document.getElementById('watson_report').innerHTML=(validBody && Number.isFinite(watson)) ? Math.round(watson*100)/100 : "—"
-       document.getElementById('hume_report').innerHTML=(validBody && Number.isFinite(hume)) ? Math.round(hume*100)/100 : "—"
-       document.getElementById('dubois_report').innerHTML=(validBody && Number.isFinite(dubois)) ? Math.round(dubois*100)/100 : "—"
-        document.getElementById('mgsi1').innerHTML=mgsi
-        document.getElementById('mgsi2').innerHTML=mgsi
-        document.getElementById('mgsi3').innerHTML=mgsi
-      
-        
-
-     
-
-};
- 
-
-
-
+function pd_ktv(form) {
+  const read = key => {
+    const value = form.elements.namedItem(key).value.trim();
+    return value === "" || !Number.isFinite(Number(value)) ? NaN : Number(value);
+  };
+  const show = (key,x,places=2) => {
+    document.getElementById(key+"_report").textContent = Number.isFinite(x) ? String(+x.toFixed(places)) : "—";
+  };
+  const male = read("gender_sex_p") === 1;
+  const imperial = read("height_metric_p") === 1;
+  ["feet","ft_span","inches","in_span","centimeters","cms_span"].forEach((id,i) => {
+    document.getElementById(id).style.display = (i<4)===imperial ? "inline" : "none";
+  });
+  const feet=read("feet"), inches=read("inches");
+  const cm = !imperial ? read("centimeters") : feet >= 0 && inches >= 0 && inches < 12
+    ? (feet*12+inches)*2.54 : NaN;
+  const kg=read("weight"), age=read("age");
+  const size = kg>0 && cm>0 && age>0;
+  const bsa = size ? 0.007184 * kg**0.425 * cm**0.725 : NaN;
+  const watson = !size ? NaN : male ? 2.447 - 0.09516*age + 0.1074*cm + 0.3362*kg
+    : -2.097 + 0.1069*cm + 0.2466*kg;
+  const hume = !size ? NaN : male ? 0.194786*cm + 0.296785*kg - 14.012934
+    : 0.344547*cm + 0.183809*kg - 35.270121;
+  const unit = read("si_metric_p") ? "mg/dL" : "mmol/L";
+  for(const i of [1,2,3]) document.getElementById("mgsi"+i).textContent=unit;
+  const uv=read("urine_day_vol"), urine=read("urine_urea_nitrogen");
+  const dv=read("dialysate_day_vol"), dialysate=read("dialysate_urea_nitrogen");
+  // All three concentrations are entered in matching units, which cancel in each ratio.
+  const plasma=read("bun")*(document.getElementById("cwp_p").checked ? 1.07 : 1);
+  const renal = !(plasma>0 && uv>=0) ? NaN : uv<=100 ? 0 :
+    urine>=0 ? (urine/plasma)*uv/1440 : NaN;
+  const peritoneal = plasma>0 && dv>0 && dialysate>=0 ? 7*dv*dialysate/plasma : NaN;
+  const total = renal*10.08 + peritoneal;
+  show("meters",cm>0 ? cm/100 : NaN);
+  show("uv_liters",uv>=0 ? uv/1000 : NaN,3);
+  show("rkf_raw",renal,1);
+  show("rkf",renal*1.73/bsa,1);
+  show("dialysate_clearanceUncorr",peritoneal);
+  show("dialysate_clearanceCorr",peritoneal*1.73/bsa);
+  document.getElementById("bun_report").textContent=plasma>0 && Number.isFinite(plasma) ? (+plasma.toFixed(3))+" "+unit : "—";
+  show("pd_ktvwatson", watson>0 ? total/watson : NaN);
+  show("pd_ktvhume", hume>0 ? total/hume : NaN);
+  show("watson",watson>0 ? watson : NaN);
+  show("hume",hume>0 ? hume : NaN);
+  show("dubois",bsa);
+}
  //-->
 </script>
 
 
 </head>
-<BODY onload="window.setInterval('pd_ktv(ktv_form)',600);">
+<BODY onload="pd_ktv(document.getElementById('ktv_form'))">
 
-<form id="ktv_form">
+<form id="ktv_form" oninput="pd_ktv(this)" onchange="pd_ktv(this)" onsubmit="return false">
 
 
 
@@ -368,21 +238,21 @@ Age in years <input name="age" value="30" size="4"><br>
 
 </p>
 <h3>RESIDUAL KIDNEY UREA CLEARANCE</H3>
-V<sub>24 hr urine</sub>: <input name="urine_day_vol" type="text" value="800" size="4"> cc. V<sub>urine</sub> = <span id="uv_liters_report">xxx</span> liters<br>
+V<sub>24 hr urine</sub>: <input name="urine_day_vol" type="text" value="800" size="4"> cc. V<sub>urine</sub> = <span id="uv_liters_report">xxx</span> liters<br><small>At 100 mL/day or less, this calculation excludes the renal contribution.</small><br>
 mg/dL<INPUT TYPE="radio" NAME="si_metric_p" VALUE=1 >
 mmol/L  <INPUT TYPE="radio" NAME="si_metric_p" VALUE=0 CHECKED ><br>
-U<sub>urine urea nitrogen</sub>: <input name="urine_urea_nitrogen" type="text" value="700" size="4"><span id="mgsi1">____</span><br>
-P<sub>plasma urea nitrogen</sub>: <input name="bun" type="text" value="63" size="4"> <span id="mgsi2">____</span><br>
-<p>Measured in whole plasma (Europe)<input type="checkbox" id="cwp_p"></p>
+U<sub>urine urea nitrogen (mg/dL) or urea (mmol/L)</sub>: <input name="urine_urea_nitrogen" type="text" value="700" size="4"><span id="mgsi1">____</span><br>
+P<sub>plasma urea nitrogen (mg/dL) or urea (mmol/L)</sub>: <input name="bun" type="text" value="63" size="4"> <span id="mgsi2">____</span><br>
+<p>Apply the optional plasma water correction (×1.07)<input type="checkbox" id="cwp_p"></p>
 RKC (uncorrected) : <span id="rkf_raw_report">???</span>cc/min<br>
 RKC (Residual Kidney Urea Clearance): <span id="rkf_report">???</span> cc/min/1.73m<sup>2</sup><br>
 <h3>DIALYSATE CLEARANCE</H3>
 V<sub>dialysate</sub>: <input name="dialysate_day_vol" type="text" value="12" size="4"> Liters/24 hr<br>
-U<sub>dialysate urea</sub>: <input name="dialysate_urea_nitrogen" type="text" value="49" size="6"><span id="mgsi3">____</span> <br>
+U<sub>dialysate urea nitrogen (mg/dL) or urea (mmol/L)</sub>: <input name="dialysate_urea_nitrogen" type="text" value="49" size="6"><span id="mgsi3">____</span> <br>
 P<sub>urea</sub>: <span id="bun_report">___</span><br>
 C<sub>dialysate uncorrected</sub>: <span id="dialysate_clearanceUncorr_report">???</span> L/week<br>
 C<sub>dialysate</sub>: <span id="dialysate_clearanceCorr_report">???</span> L/week/1.73m<sup>2</sup><br>
-<h3>WEEKLY KT/V (BSA-corrected clearances)</h3>
+<h3>WEEKLY Kt/V (7 days of PD)</h3>
 
 kt/V<sub>Watson</sub>: <span id="pd_ktvwatson_report">___</span></br>
 kt/V<sub>Hume</sub>: <span id="pd_ktvhume_report">___</span></br>
@@ -391,16 +261,15 @@ TBW<sub>Hume</sub>: <span id="hume_report">???</span>(anthropometric volume)<br>
 BSA<sub>Dubois</sub>: <span id="dubois_report">???</span> (Body Surface Area)<br>
 <h3>FORMULA</h3>
 <ul>
-<li>Plasma Urea in USA is measured in Plasma Water. In Europe in Whole Plasma - correction factor = 1.07</li>
+<li>Use consistent units for all three samples. If selected, the plasma correction multiplies the plasma concentration by 1.07.</li>
  <li>RKC=V<sub></sub>*U<sub> urea</sub>/P<sub>urea</sub></li>
 <li>RKC<sub>cc/min</sub>=RKC/1440
 <li>RKC<sub>corrected</sub>=RKC*1.73/BSA;</li>
 <li>RKC<sub>L/min</sub>=RKC/1000</li>
 <li>RKC<sub>L/wk</sub>=RKC<sub>mL/min</sub> × 10.08</li>
-<li>C<sub>dialysate</sub> (L/week) = (D<sub>urea</sub> × daily dialysate volume in L / P<sub>urea</sub>) × 7 × 1.73/BSA</li>
-
-<li>Kt/V<sub>wk</sub>=(RKC+C<sub>dialysate</sub>)/V<sub>anthropometric</sub><br>
-<li>Alternatively Kt/V<sub>week</sub>=[(RKC<sub>uncorrected</sub>+C<sub>dialysate - uncorrected</sub>)/V]*1.73/BSA
+<li>Dialysate clearance (L/week) = 7 × daily drain volume in L × dialysate urea / plasma urea.</li>
+<li>Weekly Kt/V = (renal clearance in L/week + dialysate clearance in L/week) / body water in L. Both clearances enter this equation before indexing to 1.73 m².</li>
+<li>The KDOQI 2006 convention used here counts renal clearance only above 100 mL of urine per day.</li>
 <ul>
 <li>10080=minutes/week =24 hours*7 days*60 min</li>
 <li>1440=minutes/24 hours
@@ -416,7 +285,8 @@ BSA<sub>Dubois</sub>: <span id="dubois_report">???</span> (Body Surface Area)<br
 
 <h3>REFERENCES</h3>
 <ol>
-<li><a href="http://www.kidney.org/professionals/KDOQI/guideline_upHD_PD_VA/index.htm">K DOQI 2006 Updates</a></li>
+<li><a href="https://kidneyfoundation.cachefly.net/professionals/KDOQI/guideline_upHD_PD_VA/pd_guide2.htm">KDOQI 2006, Guideline 2</a></li>
+<li><a href="https://ispd.org/question/i-would-like-to-know-how-best-to-calculate-a-pd-kt-v-when-the-patient-is-prescribed-incremental-therapy-and-not-performing-pd-treatments-7-days-a-week-most-esrd-labs-do-not-calculate-this-for-us-bu/">ISPD on weekly Kt/V</a></li>
 <li>Watson PE, Watson ID, Batt RD. Total body water volumes for adult males and females estimated from simple anthropometric measurements <a href="http://www.ajcn.org/content/33/1/27.abstract">Am J Clin Nutr 33:27-39, 1980</a></li>
 <li>Hume R and Weyers E. Relationship between total body water and surface area in normal and obese subjects <a href="http://www.ncbi.nlm.nih.gov/pmc/articles/PMC476961/?tool=pubmed">Clin Path 24(3):234-238, 1971</a></li>
 <li>DuBois D, DuBois EF.Clinical Calorimetry: Tenth Paper A formula to estimate the approximate surface area if the height and weight are known. <a href="http://archinte.ama-assn.org/cgi/content/summary/XVII/6_2/863">Arch Intern Medicine. 17:863-71, 1916</a></li>

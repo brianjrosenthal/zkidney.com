@@ -62,190 +62,42 @@ function radio_val(items,defaultVal) {
 
 var form="cci_form";
 form=document.getElementById('cci_form');
-function do_cci(form)  {
-var fieldValue=function(id){return document.getElementById(id).value.trim();};
-if (!fieldValue("age") || !Number.isFinite(+fieldValue("age")) || +fieldValue("age")<0 ||
- !(Number(fieldValue("alb"))>0) || !(Number(fieldValue("lla"))>0)) {
- ["points","cci1","cci2","alb1","alb2","misculin1","misculin2","conversion","low_alb","invalid_data"].forEach(function(id){
- var el=document.getElementById(id+"_report"); if(el)el.textContent="";});
- return;
-}
-//var total(CCI1)=["i1","i2","i3","i4","i5","i6","i7","i8","i9","i10"]
-//var total(CCI2)=["i11","i12","i13","i14","i15","i16"];
-//var total(CCI3)=["i17"]
-//var total(CCI6)=["i18","i19"];
-//total+=total;
-var cci1=1;//CCI1=["i1","i2","i3","i4","i5","i6","i7","i8","i9","i10"]
-var cci2=2;//CCI2=["i11","i12","i13","i14","i15","i16"];
-var cci3=3;//CCI3=["i17"]
-var cci6=6;//CCI6=["i18","i19"];
-
-
-var age=document.getElementById('age').value;
-var alb=document.getElementById('alb').value;
-var lla=document.getElementById('lla').value;
-var age1=parseInt(age)
-
-if (document.getElementById('MI').checked==true) {var i1=cci1;} else {i1=0;}
-if (document.getElementById('CHF').checked==true) {var i2=cci1;} else {i2=0;}
-if (document.getElementById('PVD').checked==true) {var i3=cci1;} else {i3=0;}
-if (document.getElementById('CVA').checked==true) {var i4=cci1;} else {i4=0;}
-if (document.getElementById('dementia').checked==true) {var i5=cci1;} else {i5=0;}
-if (document.getElementById('COPD').checked==true) {var i6=cci1;} else {i6=0;}
-if (document.getElementById('CTD').checked==true) {var i7=cci1;} else {i7=0;}
-if (document.getElementById('PUD').checked==true) {var i8=cci1;} else {i8=0;}
-if (document.getElementById('CLD_mild').checked==true) {i9=cci1;} else {i9=0;}
-if (document.getElementById('DM_mild').checked==true) {var i10=cci1;} else {i10=0;}
-
-if (document.getElementById('hemiplegia').checked==true) {var i11=cci2;} else {i11=0;}
-if (document.getElementById('CKD').checked==true) {var i12=cci2;} else {i12=0;}
-if (document.getElementById('DM_severe').checked==true) {var i13=cci2;} else {i13=0;}
-if (document.getElementById('tumor').checked==true) {var i14=cci2;} else {i14=0;}
-if (document.getElementById('leukemia').checked==true) {var i15=cci2;} else {i15=0;}
-if (document.getElementById('lymphoma').checked==true) {var i16=cci2;} else {i16=0;}
-if (document.getElementById('CLD_severe').checked==true) {var i17=cci3;} else {i17=0;}
-
-if (document.getElementById('mets').checked==true) {var i18=cci6;} else {i18=0;}
-if (document.getElementById('AIDS').checked==true) {var i19=cci6;} else {i19=0;}
-
-
-
-var points=0;
-points=i1+i2+i3+i4+i5+i6+i7+i8+i9+i10+i11+i12+i13+i14+i15+i16+i17+i18+i19;
-// Count only the more severe category when both entries describe the same condition.
-function selected(id){return document.getElementById(id).checked;}
-if (selected("DM_mild") && selected("DM_severe")) points-=1;
-if (selected("CLD_mild") && selected("CLD_severe")) points-=1;
-if (selected("tumor") && selected("mets")) points-=2;
-if (points < 2) {
-invalid_data_message="Data not available if CCI less than 2.";
-     }
-else if (points >=2) {
-invalid_data_message="";
-     }
-var cci=points;
-
-if (age1 <=40){
-age1=0;
-}
-else if (age1 > 40) {
-var age1=eval(age1-40);
-age1=eval(age1/10);
-age1=Math.min(4,Math.floor(age1))
-
-
-
-}
-points +=age1;
-
-var lla1=lla
-lla=eval(3.5/lla);
-if (alb < 3.5) {
-low_alb_message="Since the lower limits of albumin for lab are &lt; 3.5 g/dL enter lower limits of albumin (LLA) below";
-alb=alb*lla;
-}
-else if (alb >=3.5) {
-low_alb_message="";
-alb=alb*1;
-}
-document.getElementById('invalid_data_report').innerHTML=""+invalid_data_message+""
-document.getElementById('low_alb_report').innerHTML=""+low_alb_message+"";
-document.getElementById('conversion_report').innerHTML="LLA="+lla1+". 3.5/lla = conversion factor = "+round(lla)+ " and corrected albumin =" +round2(alb)+"";
- 
-
-
-
-var ALBM;
-var MISCULIN;
-var CCIM;
-if (alb >=3.5) {
-          ALBM=["86","76","5.9","7.1"]; 
-               }
-
-else if (alb < 3.5) {  
-         ALBM = ["50","17","14.7","11.4"]; 
-             }
-
-//low alb
-if ((points <=1)&&(alb < 3.5)) {
-        MISCULIN=["invalid","invalid"," "," "];
-        }		
-else if ((points <=3.0) && (alb < 3.5)){
-        MISCULIN=["91","87","10","11"];
-        }
-
-else if ((points <=5) && (alb <3.5)) { 
-        MISCULIN = ["73","61","9","12"]; 
-        }
-
-else if ((points <=7) && (alb <3.5)){ 
-        MISCULIN = ["69","49","7","8"]; }
-
-		else if (alb <3.5) { 
-		MISCULIN=["52","30","9","10"]; 
-		}
-		
-//high alb
-		
-if ((points <=1) && (alb >=3.5)) { 
-        MISCULIN = ["invalid","invalid"," "," "] 
-        }
-
-else if ((points <=3) && (alb >=3.5 )) { 
-        MISCULIN = ["93","89","3","5"]; 
-        }
-
-else if ((points <=5) && (alb >=3.5 )) { 
-        MISCULIN = ["89","75","4","6"]; 
-        }
-
-else if ((points <=7)&& (alb >=3.5 )) { 
-        MISCULIN = ["84","67","4","5"]; 
-        }
-
-else if (alb >=3.5) { 
-		
-		MISCULIN =["75","52","5","6"];
-		 
-		}
-var invalid_data_message="";
-if (points <= 1) {
-invalid_data_message="Data not available if CCI less than2.";
-     }
-else if (points >1) {
-invalid_data_message="";
-     }
-
-//CCI
-
-		if (points <=3) { 
-		CCIM = ["98","95","3.1","5.3"]; 
-		}
-
-		else if ((points <=5)&&(points > 3)) { 
-		CCIM = ["89","80","8.8","10.4"]; 
-		}
-
-		else if ((points >5)&&(points <=7)) { 
-		CCIM = ["79","55","9.6","11.4"]; 
-		}
-
-		else if (points >7) { 
-		CCIM =["64","35","10.8","10.8"]; 
-		} 
-		
-		
-
-	document.getElementById('points_report').innerHTML=" Score: "+cci+"   Age factored in: " +points+ "";
-        document.getElementById('cci1_report').innerHTML=""+CCIM[0]+" &pm; "+ CCIM[2]+" "; 
-        document.getElementById('cci2_report').innerHTML=""+CCIM[1]+" &pm; "+ CCIM[3]+" ";
-        document.getElementById('alb1_report').innerHTML=""+ALBM[0]+" &pm; "+ ALBM[2]+" ";           
-        document.getElementById('alb2_report').innerHTML=""+ALBM[1]+" &pm; "+ ALBM[3]+" "; 
-        document.getElementById('misculin1_report').innerHTML=""+MISCULIN[0]+" &pm; "+ MISCULIN[2]+" "; 
-        document.getElementById('misculin2_report').innerHTML=""+MISCULIN[1]+" &pm; "+ MISCULIN[3]+" "; 
-		
-
-
+function do_cci() {
+  const el = id => document.getElementById(id);
+  const set = (name,value) => { el(name + "_report").textContent = value; };
+  const check = id => Number(el(id).checked);
+  const count = keys => keys.split(" ").reduce((n,k) => n + check(k), 0);
+  const raw = count("MI CHF PVD CVA dementia COPD CTD PUD")
+    + 2 * count("hemiplegia CKD leukemia lymphoma") + 6 * check("AIDS")
+    + Math.max(check("CLD_mild"),3*check("CLD_severe"))
+    + Math.max(check("DM_mild"),2*check("DM_severe"))
+    + Math.max(2*check("tumor"),6*check("mets"));
+  const age = Number(el("age").value);
+  const knownAge = el("age").value.trim() !== "" && Number.isInteger(age) && age >= 0;
+  const total = raw + Math.max(0, Math.min(4, Math.floor(age / 10) - 4));
+  set("points", " Score: " + raw + "   Age factored in: " + (knownAge ? total : "—"));
+  const a = Number(el("alb").value), limit = Number(el("lla").value);
+  const valid = Number.isFinite(a) && a > 0 && Number.isFinite(limit) && limit > 0;
+  const ratio = a < 3.5 ? 3.5 / limit : 1;
+  const albumin = a * ratio;
+  set("conversion", valid ? ratio.toFixed(3) + " • adjusted albumin " + albumin.toFixed(2) + " g/dL" : "—");
+  set("low_alb", valid && a < 3.5 ? "Check the lower limit for the albumin assay." : "");
+  const eligible = knownAge && total >= 2;
+  set("invalid_data", !knownAge ? "Enter age in whole years." : !eligible ? "Survival data unavailable for scores below 2." : "");
+  const band = total < 4 ? 0 : total < 6 ? 1 : total < 8 ? 2 : 3;
+  // Legacy CCI and albumin estimates. Combined intervals are transcribed from Table 2.
+  const cci = [["98 ± 3.1","95 ± 5.3"],["89 ± 8.8","80 ± 10.4"],["79 ± 9.6","55 ± 11.4"],["64 ± 10.8","35 ± 10.8"]];
+  const alb = albumin < 3.5 ? ["50 ± 14.7","17 ± 11.4"] : ["86 ± 5.9","76 ± 7.1"];
+  const combined = albumin < 3.5 ?
+    [["91% (81–100%)","87% (77–99%)"],["73% (64–82%)","61% (49–73%)"],
+     ["69% (62–77%)","49% (41–59%)"],["52% (43–61%)","30% (20–40%)"]] :
+    [["93% (90–96%)","89% (84–93%)"],["89% (85–92%)","75% (69–80%)"],
+     ["84% (80–87%)","67% (63–72%)"],["75% (70–80%)","52% (45–58%)"]];
+  for (let i=0; i<2; i++) {
+    set("cci"+(i+1), eligible ? cci[band][i]+"%" : "—");
+    set("alb"+(i+1), eligible && valid ? alb[i]+"%" : "—");
+    set("misculin"+(i+1), eligible && valid ? combined[band][i] : "—");
+  }
 }
 </script>
 <STYLE type="text/css">
@@ -351,9 +203,9 @@ tr:nth-child(even) {background: #EEE;}
 
 </head>
 
-<body onload="window.setInterval('do_cci(form)', 250 );">
+<body onload="do_cci()">
 
-<form id="cci_form">
+<form onsubmit="return false" oninput="do_cci()" onchange="do_cci()" id="cci_form">
 <h2>Charlson Comorbidity Scoring System</h2>
 <h3> Estimating Prognosis for Dialysis Patients </h3>
 <p>programmed by Stephen Z. Fadem, M.D., FACP, FASN</p>
@@ -400,11 +252,11 @@ Serum Albumin<input type="text" name="alb" id="alb" size="6" value="">g/dL</p>
 <th>SURVIVAL</th><th>1 YEAR</th><th>2 YEAR</th>
 </tr>
 <tr>
-<td><a href="http://nephron.com/cci_support.html#table1">Survival based on CCI</a></td><td><span id=cci1_report> __</span></td><td><span id=cci2_report> __ </span></td>
+<td><a href="#cci_table">Survival based on CCI</a></td><td><span id=cci1_report> __</span></td><td><span id=cci2_report> __ </span></td>
 </tr>
 <tr>
 
-<td><a href="http://nephron.com/cci_support.html#table22">Survival based on Serum Albumin</a></td><td><span id=alb1_report>__</span></td><td><span id=alb2_report> __</span></td>
+<td><a href="#albumininfo">Survival based on Serum Albumin</a></td><td><span id=alb1_report>__</span></td><td><span id=alb2_report> __</span></td>
 </tr>
 <tr>
 
@@ -414,7 +266,7 @@ Serum Albumin<input type="text" name="alb" id="alb" size="6" value="">g/dL</p>
 
 <hr>
 <p>Prognosis for ESRD patients can be estimated using the Charlson Comorbidity Index (CCI), 
-shown in <a href="../assets/img/1e9c3c_963f3d2c473f47fbaf6d7d2113ffe0c5_mv2.png>below"</a>, and the serum <a href="http://nephron.com/cci_support.html#table22">
+shown <a href="#cci_table">below</a>, and the serum <a href="#albumininfo">
 albumin</a>. Based on the medical literature referencedbelow, the CCI is a good prognostic tool for ESRD patients, 
 and is easier to use in the non-research setting than the Index of Coexistent Diseases. CCI scores were calculated in 1761 individuals
 who participated in a comorbidity assessment project <a href="#8">8</a> conducted between 1998-2001 in 41 dialysis units from Dialysis 
@@ -450,12 +302,12 @@ The program will multiply the level by a correction factor of 3.5/LLA. For insta
 <p>The conversion factor will be <span id="conversion_report"> conversion_factor</span>.</p>
  
 </form>
-<img src="../assets/img/1e9c3c_963f3d2c473f47fbaf6d7d2113ffe0c5_mv2.png" width="640" height="391"><BR>
+<img id="cci_table" alt="Charlson comorbidity scoring" src="../assets/img/1e9c3c_963f3d2c473f47fbaf6d7d2113ffe0c5_mv2.png" width="640" height="391"><BR>
 <table>
 <tr>
 <th colspan=7>
-Table 2<br>One and Two-Year Survival Probabilities** Across Charlson Comorbidity Index Levels<br>
-Albumin &le; 3.5g/dL
+<span id="t2_probability">Table 2</span><br>One and Two-Year Survival Probabilities** Across Charlson Comorbidity Index Levels<br>
+Albumin &lt; 3.5 g/dL
 </th>
 </tr>
 <tr>
@@ -495,7 +347,7 @@ Albumin &le; 3.5g/dL
 <td>(0.41-0.59) </td>
 </tr>
 <tr>
-<td> &gt;8 </td>
+<td> &ge;8 </td>
 <td>138 </td>
 <td>8% </td>
 <td>0.52 </td>
@@ -543,7 +395,7 @@ Albumin &le; 3.5g/dL
 <td>(0.63-0.72)  </td>
 </tr>
 <tr>
-<td> &gt;8 </td>
+<td> &ge;8 </td>
 <td>302</td>  
 <td>17% </td>
 <td>0.75 </td>

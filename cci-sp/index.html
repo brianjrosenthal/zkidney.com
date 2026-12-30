@@ -170,167 +170,42 @@ return true;
 var form="cci_form";
 
 form=document.getElementById('cci_form');
-function do_cci(form)  {
-var fieldValue=function(id){return document.getElementById(id).value.trim();};
-if (!fieldValue("age") || !Number.isFinite(+fieldValue("age")) || +fieldValue("age")<0 ||
- !(Number(fieldValue("alb"))>0) || !(Number(fieldValue("lla"))>0)) {
- ["points","cci1","cci2","alb1","alb2","misculin1","misculin2","conversion","low_alb","invalid_data"].forEach(function(id){
- var el=document.getElementById(id+"_report"); if(el)el.textContent="";});
- return;
-}
-var age=document.getElementById('age').value;
-var alb=document.getElementById('alb').value;
-var lla=document.getElementById('lla').value;
-var s=0;
-var points=0;
-with(document.form_cci) {
-
-
-for (var i=0;i<cci1.length;i++) {
-if(cci1[i].checked)  {
-s=eval(s)+eval(cci1[i].value);
-
-points=s                
- }
-else  { (points==0)
-}
- }
-
-}
-
-
-// Count only the more severe category when both entries describe the same condition.
-function selected(id){return document.getElementById(id).checked;}
-if (selected("DM_mild") && selected("DM_severe")) points-=1;
-if (selected("CLD_mild") && selected("CLD_severe")) points-=1;
-if (selected("tumor") && selected("mets")) points-=2;
-if (points < 2) {
-invalid_data_message="Data not available if CCI less than 2.";
-     }
-else if (points >=2) {
-invalid_data_message="";
-     }
-var cci=points;
-var age1=age;
-var alb1=alb
-if (age <=40){
-age=0;
-}
-else if (age > 40) {
-age=eval(age-40);
-age=eval(age/10);
-age=Math.min(4,Math.floor(age))
-}
-points +=age;
-
-var lla1=lla
-lla=eval(3.5/lla);
-if (alb < 3.5) {
-low_alb_message="When lower limits of albumin (LLA) for lab are &lt; 3.5 g/dL enter LLA (if not 3.5)";
-alb=alb1*lla;
-}
-else if (alb >=3.5) {
-low_alb_message="";
-alb=alb1*1;
-}
-document.getElementById('invalid_data_report').innerHTML=""+invalid_data_message+""
-document.getElementById('low_alb_report').innerHTML=""+low_alb_message+"";
-document.getElementById('conversion_report').innerHTML="<b>  " +round(lla)+ ". <br>Alb<sub style='font-size:10px;'>corrected</sub>: " +round2(alb)+ " mg/dL</b><br>";
- 
-
-
-
-var ALBM;
-var MISCULIN;
-var CCIM;
-if (alb >=3.5) {
-          ALBM=["86","76","5.9","7.1"]; 
-               }
-
-else if (alb < 3.5) {  
-         ALBM = ["50","17","14.7","11.4"]; 
-             }
-
-//low alb
-if ((points <=1)&&(alb < 3.5)) {
-        MISCULIN=["invalid","invalid"," "," "];
-        }		
-else if ((points <=3.0) && (alb < 3.5)){
-        MISCULIN=["91","87","10","11"];
-        }
-
-else if ((points <=5) && (alb <3.5)) { 
-        MISCULIN = ["73","61","9","12"]; 
-        }
-
-else if ((points <=7) && (alb <3.5)){ 
-        MISCULIN = ["69","49","7","8"]; }
-
-		else if (alb <3.5) { 
-		MISCULIN=["52","30","9","10"]; 
-		}
-		
-//high alb
-		
-if ((points <=1) && (alb >=3.5)) { 
-        MISCULIN = ["invalid","invalid"," "," "] 
-        }
-
-else if ((points <=3) && (alb >=3.5 )) { 
-        MISCULIN = ["93","89","3","5"]; 
-        }
-
-else if ((points <=5) && (alb >=3.5 )) { 
-        MISCULIN = ["89","75","4","6"]; 
-        }
-
-else if ((points <=7)&& (alb >=3.5 )) { 
-        MISCULIN = ["84","67","4","5"]; 
-        }
-
-else if (alb >=3.5) { 
-		
-		MISCULIN =["75","52","5","6"];
-		 
-		}
-var invalid_data_message="";
-if (points <= 1) {
-invalid_data_message="Data not available if CCI less than2.";
-     }
-else if (points >1) {
-invalid_data_message="";
-     }
-
-//CCI
-
-		if (points <=3) { 
-		CCIM = ["98","95","3.1","5.3"]; 
-		}
-
-		else if ((points <=5)&&(points > 3)) { 
-		CCIM = ["89","80","8.8","10.4"]; 
-		}
-
-		else if ((points >5)&&(points <=7)) { 
-		CCIM = ["79","55","9.6","11.4"]; 
-		}
-
-		else if (points >7) { 
-		CCIM =["64","35","10.8","10.8"]; 
-		} 
-		
-		
-
-	document.getElementById('points_report').innerHTML=" "+cci+".   Factored for Age (" +age1+ "): " +points+ "<br>";
-        document.getElementById('cci1_report').innerHTML=""+CCIM[0]+" &pm; "+ CCIM[2]+" "; 
-        document.getElementById('cci2_report').innerHTML=""+CCIM[1]+" &pm; "+ CCIM[3]+" ";
-        document.getElementById('alb1_report').innerHTML=""+ALBM[0]+" &pm; "+ ALBM[2]+" ";           
-        document.getElementById('alb2_report').innerHTML=""+ALBM[1]+" &pm; "+ ALBM[3]+" "; 
-        document.getElementById('misculin1_report').innerHTML=""+MISCULIN[0]+" &pm; "+ MISCULIN[2]+" "; 
-        document.getElementById('misculin2_report').innerHTML=""+MISCULIN[1]+" &pm; "+ MISCULIN[3]+" "; 
-		
-
-
+function do_cci() {
+  const el = id => document.getElementById(id);
+  const set = (name,value) => { el(name + "_report").textContent = value; };
+  const check = id => Number(el(id).checked);
+  const count = keys => keys.split(" ").reduce((n,k) => n + check(k), 0);
+  const raw = count("MI CHF PVD CVA dementia COPD CTD PUD")
+    + 2 * count("hemiplegia CKD leukemia lymphoma") + 6 * check("AIDS")
+    + Math.max(check("CLD_mild"),3*check("CLD_severe"))
+    + Math.max(check("DM_mild"),2*check("DM_severe"))
+    + Math.max(2*check("tumor"),6*check("mets"));
+  const age = Number(el("age").value);
+  const knownAge = el("age").value.trim() !== "" && Number.isInteger(age) && age >= 0;
+  const total = raw + Math.max(0, Math.min(4, Math.floor(age / 10) - 4));
+  set("points", " Score: " + raw + "   Age factored in: " + (knownAge ? total : "—"));
+  const a = Number(el("alb").value), limit = Number(el("lla").value);
+  const valid = Number.isFinite(a) && a > 0 && Number.isFinite(limit) && limit > 0;
+  const ratio = a < 3.5 ? 3.5 / limit : 1;
+  const albumin = a * ratio;
+  set("conversion", valid ? ratio.toFixed(3) + " • adjusted albumin " + albumin.toFixed(2) + " g/dL" : "—");
+  set("low_alb", valid && a < 3.5 ? "Check the lower limit for the albumin assay." : "");
+  const eligible = knownAge && total >= 2;
+  set("invalid_data", !knownAge ? "Enter age in whole years." : !eligible ? "Survival data unavailable for scores below 2." : "");
+  const band = total < 4 ? 0 : total < 6 ? 1 : total < 8 ? 2 : 3;
+  // Legacy CCI and albumin estimates. Combined intervals are transcribed from Table 2.
+  const cci = [["98 ± 3.1","95 ± 5.3"],["89 ± 8.8","80 ± 10.4"],["79 ± 9.6","55 ± 11.4"],["64 ± 10.8","35 ± 10.8"]];
+  const alb = albumin < 3.5 ? ["50 ± 14.7","17 ± 11.4"] : ["86 ± 5.9","76 ± 7.1"];
+  const combined = albumin < 3.5 ?
+    [["91% (81–100%)","87% (77–99%)"],["73% (64–82%)","61% (49–73%)"],
+     ["69% (62–77%)","49% (41–59%)"],["52% (43–61%)","30% (20–40%)"]] :
+    [["93% (90–96%)","89% (84–93%)"],["89% (85–92%)","75% (69–80%)"],
+     ["84% (80–87%)","67% (63–72%)"],["75% (70–80%)","52% (45–58%)"]];
+  for (let i=0; i<2; i++) {
+    set("cci"+(i+1), eligible ? cci[band][i]+"%" : "—");
+    set("alb"+(i+1), eligible && valid ? alb[i]+"%" : "—");
+    set("misculin"+(i+1), eligible && valid ? combined[band][i] : "—");
+  }
 }
 </script>
 
@@ -339,7 +214,7 @@ invalid_data_message="";
 
 </head>
 
-<body onload="window.setInterval('do_cci(form)', 250 );">
+<body onload="do_cci()">
 
 <fieldset id="fieldset_style">
 <center><div id="nav" style="text:align:center;">
@@ -360,7 +235,7 @@ invalid_data_message="";
 
 <p style="text-align:center;color:gray;margin 0 0 10 0;font-style:italic;font-family:times, serif;">download for smartphone</a></p>
 
-<form id="cci_form" form name="form_cci">
+<form onsubmit="return false" oninput="do_cci()" onchange="do_cci()" id="cci_form" form name="form_cci">
 
 
 <p>
@@ -386,7 +261,7 @@ CCI<span id="points_report"> ____</span>
 </tr>
 <tr>
 
-<td>Survival (Alb & CCI)</a></td><td><span id=misculin1_report> __</span></td><td><span id=misculin2_report> __</span></td> 
+<td><a href="../cci/#t2_probability">Survival (Alb &amp; CCI)</a></td><td><span id=misculin1_report> __</span></td><td><span id=misculin2_report> __</span></td> 
 </tr>
 
 </table>

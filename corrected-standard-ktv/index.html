@@ -204,7 +204,7 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
         inches = form.inches.value;
         feet = form.feet.value;
         feet= feet*12
-        inches=eval(feet)+eval(inches)
+        inches=feet>=0 && inches>=0 && inches<12 && form.feet.value.trim() ? Number(feet)+Number(inches) : NaN
         centimeters=inches*2.54
         height=centimeters
         document.getElementById("feet").style.display="inline";
@@ -247,7 +247,7 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
          hb=hb*.22;
          hb=parseFloat(.94-hb);
          var ktve=ktv/hb;
-         var t1=eval(time)+35
+         var t1=Number(time)+35
 
          var t2=time/t1;
          ektv=35+Number(time);
@@ -255,7 +255,7 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
          ektv=parseFloat(ktve*ektv);
          var spktv=parseFloat(ektv/t2);
          var expektv=Math.exp(-ektv);
-         var tempexpektv=1-expektv;
+         var tempexpektv=-Math.expm1(-ektv);
          var s=10080*tempexpektv;
          s=s/time;
          var temp1=tempexpektv/ektv;
@@ -319,20 +319,21 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
        var validVolume=weight>0 && prcnt>0 && prcnt<=100 && Number.isFinite(vol);
        var validDose=validVolume && kl>0 && time>0 && Number.isFinite(ktv);
        var validBlood=validDose && form.hb.value>0 && hb>0;
+       var validWeek=validBlood && N>0 && N*time<=10080;
        var validSize=weight>0 && height>0 && age>0 && watson>0;
        document.getElementById('abc').innerHTML=(validDose && Number.isFinite(ktv)) ? Math.round(ktv*10)/10 : "—";
        document.getElementById('def').innerHTML=(validVolume && Number.isFinite(vol)) ? Math.round(vol*100)/100 : "—";
        document.getElementById('ghi').innerHTML=(validBlood && Number.isFinite(ktve)) ? Math.round(ktve*100)/100 : "—";
        document.getElementById('hij').innerHTML=(validBlood && Number.isFinite(ektv)) ? Math.round(ektv*100)/100 : "—";
       document.getElementById('klm').innerHTML=(validBlood && Number.isFinite(spktv)) ? Math.round(spktv*100)/100 : "—";
-       document.getElementById('nop').innerHTML=(validBlood && N>0 && Number.isFinite(std)) ? Math.round(std*100)/100 : "—";
+       document.getElementById('nop').innerHTML=(validWeek && Number.isFinite(std)) ? Math.round(std*100)/100 : "—";
 
       document.getElementById('watson_report').innerHTML=(validSize && Number.isFinite(watson)) ? Math.round(watson*100)/100 : "—";
       document.getElementById('dubois_report').innerHTML=(validSize && Number.isFinite(dubois)) ? Math.round(dubois*100)/100 : "—";
 
        document.getElementById('qrx').innerHTML=(validSize && Number.isFinite(watdub1)) ? Math.round(watdub1*100)/100 : "—";
        document.getElementById('qrs').innerHTML=(validSize && Number.isFinite(watdub)) ? Math.round(watdub*100)/100 : "—";
-       document.getElementById('tuv').innerHTML=(validSize && validBlood && N>0 && Number.isFinite(sanstd)) ? Math.round(sanstd*100)/100 : "—";
+       document.getElementById('tuv').innerHTML=(validSize && validWeek && Number.isFinite(sanstd)) ? Math.round(sanstd*100)/100 : "—";
      
 
 };
@@ -374,7 +375,7 @@ Feet inches  <input type="radio" name="height_metric_p"  value=1 checked>
 
 Weight in kg <input name="weight" value="70" size="4"><br>
 Age in years <input name="age" value="30" size="4"><br>
-Hgb (Hemoglobin in grams) <input name="hb" value = "11" size="4"><br>  
+Hgb (hemoglobin in g/dL) <input name="hb" value = "11" size="4"><br>  
 Body Water Percent (from below)* <input  name="prcnt" value="60" size="4"><br>
 Volume of distribution (by percent):<span id="def">vr</span><br>
 TBW<sub>Watson</sub><span id=watson_report>???</span>  Anthropometric vol<br>
@@ -401,15 +402,15 @@ Effective spKt/V (corrected for hgb):<span id="ghi">???</span><br>
 Estimated equilibrated eKt/V<sub>urea</sub> (Clearance t<sub>urea</sub> = 35 min): <span id="hij">ktve</span></br>
 Single Pool (sp) Kt/V<sub>urea</sub>(Tattersall): <span id="klm">ktve</span></br>
 
-Standard Kt/V: <span id="nop">standardized ktv</span> per week<br>
+Standard Kt/V (fixed volume, without residual clearance): <span id="nop">standardized ktv</span> per week<br>
 
 SAn-std Kt/V: <span id="tuv">san_std</span> per week<br>
 
 
-  <h3 id="dialyzer_clearance">DIALYZER CLEARANCE</h3> 
+  <h3 id="dialyzer_clearance" tabindex="-1">DIALYZER CLEARANCE</h3> 
 <p>
   (1−E)/(1/Qb−E/Qd), E=exp(KoA×(Qb−Qd)/(Qb×Qd)). For equal flows Q, K=KoA×Q/(KoA+Q).<br>
-  KoA - Mass transfer coefficient - a constant that determines urea removal during dilayis.<br>
+  KoA - Mass transfer coefficient - a constant that determines urea removal during dialysis.<br>
   qd - Dialysate Flow<BR>
   QB - Blood Flow</BR>
   </p>
