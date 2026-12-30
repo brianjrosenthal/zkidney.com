@@ -214,19 +214,30 @@ return mnth.MONTH[mnth.getUTCMonth()];
                         var form
 			function add(){
                         form=document.getElementById('sens_form');
+    if (!"true_positives true_negatives false_positives false_negatives".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number.isSafeInteger(+value) && Number(value) >= 0;
+    })) {
+      "n_calculated sensitivity_calculated specificity_calculated".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
                         var positives=form.true_positives.value;
                         var negatives=form.true_negatives.value;
                         var falsePositives=form.false_positives.value;
                         var falseNegatives=form.false_negatives.value;
-			var specificity=(eval(negatives)+eval(falsePositives)) ;
-                        specificity=eval(negatives)/specificity;
-                        var sensitivity=(eval(positives)+eval(falseNegatives));
-                        sensitivity=eval(positives)/sensitivity;
-                         var n=(eval(negatives)+eval(falsePositives)+eval(positives)+eval(falseNegatives));
+			var specificity=(Number(negatives)+Number(falsePositives)) ;
+                        specificity=Number(negatives)/specificity;
+                        var sensitivity=(Number(positives)+Number(falseNegatives));
+                        sensitivity=Number(positives)/sensitivity;
+                         var n=(Number(negatives)+Number(falsePositives)+Number(positives)+Number(falseNegatives));
                          n=Math.round(n*1)/1;
                         
-                        document.getElementById('specificity_calculated').innerHTML=Math.round(specificity*10000)/100;
-                        document.getElementById('sensitivity_calculated').innerHTML=Math.round(sensitivity*10000)/100;
+                        document.getElementById('specificity_calculated').innerHTML=Number.isFinite(specificity) ? Math.round(specificity*10000)/100 : "—";
+                        document.getElementById('sensitivity_calculated').innerHTML=Number.isFinite(sensitivity) ? Math.round(sensitivity*10000)/100 : "—";
                        document.getElementById('n_calculated').innerHTML=n;
                       
                        

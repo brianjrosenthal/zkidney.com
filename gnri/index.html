@@ -241,6 +241,14 @@ height=700
 
 
  
+
+    if (!(Number(wt)>0 && Number.isFinite(Number(wt)))) {
+      "wt_report gnri_report risk_report wlo_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
 if (wt_metric_p >0) {
 document.getElementById('wt_report').innerHTML=' Weight:' + round(wt) +' kg';
 }

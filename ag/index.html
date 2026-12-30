@@ -90,6 +90,18 @@ return true;
   
 function add(form,na,k,cl,co2,alb) {
 form=document.getElementById('add');
+    if (!"na cl co2".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    }) || ![form.k,form.alb].every(field => Number.isFinite(+field.value) && +field.value >= 0)) {
+      "ag_report ag1_report ag2_report ag3_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      form.ag4.value = form.ag5.value = "";
+      return;
+    }
+
              
              var na=form.na.value
              var k=form.k.value
@@ -109,10 +121,10 @@ if ((form.k.value==0) ||
 
 
 
-            ag=eval(na)+eval(k)-eval(cl)-eval(co2)
+            ag=Number(na)+Number(k)-Number(cl)-Number(co2)
             ag=Math.round(ag*10)/10
             document.getElementById('ag_report').innerHTML ='<b>' +(ag*100)/100+  '</b>'
-            ag1=ag-eval(k)
+            ag1=ag-Number(k)
             ag1=Math.round(ag1*10)/10
             document.getElementById('ag1_report').innerHTML ='<b>' +(ag1*100)/100+ '</b>'
            
@@ -129,7 +141,7 @@ ag2=2.5*ag2
 
 ag2=ag2+ag1
 ag2=Math.round(ag2*100)/100
-ag4=27-eval(co2)
+ag4=27-Number(co2)
 form.ag4.value=ag4
 
 if ((form.alb.value==0) ||

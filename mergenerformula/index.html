@@ -30,6 +30,17 @@ var form
 function mergener(form,w,q,d) {
 
 form = document.getElementById('mergener_form');
+    if (!"w q d".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+    })) {
+      "minutes_report hour_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var w  =form.w.value
 var q  =form.q.value
 var d  =form.d.value

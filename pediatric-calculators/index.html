@@ -69,7 +69,18 @@ div.submitButton input {
 
 function calculateGFR() {
      var form
-     var cystatin = document.getElementById('cystatin').value;
+     
+    if (!"age creatinine height".split(" ").every(key => {
+      const value = document.getElementById(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    })) {
+      "results results_bun results_creatinine results_height results_gender results_age cystatin_c_value_report bedside_results cb_results wrong_age_report wrong_gfr_report wrong_cystatin_report wrong_height_report wrong_creatinine_report wrong_bun_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+var cystatin = document.getElementById('cystatin').value;
      var cystatinUnits = document.getElementById('cystatinUnits').value;
         var bun = document.getElementById('bun').value;
         var bun_true=bun
@@ -83,7 +94,11 @@ function calculateGFR() {
         var height_true=height
 	var gender = document.getElementById('gender').value;
         var genderValue;
-       var wrong_cystatin = (cystatin < 0.5 || cystatin > 4);
+       const hasBun=Number(bun)>0 && Number.isFinite(Number(bun));
+    const hasCystatin=Number(cystatin)>0 && Number.isFinite(Number(cystatin));
+    if (!hasBun) bun=bun_true=0;
+    if (!hasCystatin) cystatin=0;
+    var wrong_cystatin = (cystatin < 0.5 || cystatin > 4);
 
          if (cystatinUnits == 'dako') {
                cystatin=cystatin*1;
@@ -224,7 +239,13 @@ document.getElementById('results_height').innerHTML = Math.round(height_true*100
 document.getElementById('results_gender').innerHTML = gender  + ' ( value=  ' + genderValue + ')<br>';
 document.getElementById('results_age').innerHTML = age  + ' years old<br>';
 document.getElementById('cystatin_c_value_report').innerHTML=cystatin+ ' mg/L<br>';
-document.getElementById('bedside_results').innerHTML = bedside +' ml/min/1.73 m<sup>2</sup><br>';
+if (!hasBun || !hasCystatin) {
+      document.getElementById("results").textContent="—";
+      document.getElementById("wrong_gfr_report").textContent="";
+      if (!hasBun) document.getElementById("results_bun").textContent="—";
+      if (!hasCystatin) document.getElementById("cystatin_c_value_report").textContent="—";
+    }
+    document.getElementById('bedside_results').innerHTML = bedside +' ml/min/1.73 m<sup>2</sup><br>';
 document.getElementById('cb_results').innerHTML = wrong_height ? 'Invalid height' : cb +' ml/min/1.73 m<sup>2</sup><br>';
 }
 

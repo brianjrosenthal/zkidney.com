@@ -180,7 +180,9 @@ var k=form.k.value
 var cl=form.cl.value
 var uag=form.uag.value
 //alert('cl is ' + cl + ' and k is ' + k + ' and na is ' + na + ' and uag is ' + uag);
-na=eval(cl)+eval(uag)-eval(k)
+if ([cl,uag,k].some(v => !v.trim() || !Number.isFinite(+v)) || +cl<0 || +k<0) {form.na.value="";return;}
+na=Number(cl)+Number(uag)-Number(k)
+if (na<0) {form.na.value="";return;}
 form.na.value=na
 }
 
@@ -190,7 +192,8 @@ var k=form.k.value
 var cl=form.cl.value
 
 
-uag=eval(na)+eval(k)-eval(cl)
+if ([na,k,cl].some(v => !v.trim() || !Number.isFinite(+v) || +v<0)) {form.uag.value="";return;}
+var uag=Number(na)+Number(k)-Number(cl)
 form.uag.value=uag
  }
 

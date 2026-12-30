@@ -50,6 +50,18 @@ function calculateEPI(creatinine, creatinine_metric_p,female_sex_P,black_race_p,
  
 var form;
 form = document.getElementById('gfr_form');
+    if (!"age".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    }) || [form.creatinine,form.cystatin].some(f => f.value.trim() && (!Number.isFinite(+f.value) || +f.value<0)) ||
+      !(+form.creatinine.value>0 || +form.cystatin.value>0)) {
+      "epi_report mdrd_report cystatin_report cysepi_report bis1_report bis2_report arg_report arg1_report stage_message gfr_message idms_message output output1 output2 output3 output4".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var cys=form.cystatin.value
 Math.round(cystatin*100)/100;
 if ((cys <= 0.00003)||(cys >=20)) { cys = 0.00000;cysepi="";cysckd="";}
@@ -344,7 +356,15 @@ else
           
             //BSA = (W 0.425 x H 0.725) x 0.007184
 
-            var bsa=.007184 * Math.pow(wt,0.425)
+            
+    if (!(cm>0 && wt>0 && Number.isFinite(cm) && Number.isFinite(wt))) {
+      "output output1 output2 output3 output4".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+var bsa=.007184 * Math.pow(wt,0.425)
                   bsa=bsa*Math.pow(cm,0.725) 
          if (isNaN(bsa)) {
          bsa = '';

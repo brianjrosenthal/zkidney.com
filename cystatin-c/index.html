@@ -227,6 +227,14 @@ function calculate(form,cyc) {
 cyc=document.getElementById('cyc').value;
 //var cyc=form.cyc.value;
 
+
+    if (!Number.isFinite(Number(cyc)) || !(Number(cyc)>0)) {
+      "gfr_dade_report gfr_epi_report gfr_dak_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
 var gfr_dade =77.24* Math.pow(cyc,-1.2623);//
 var gfr_epi =76.7* Math.pow(cyc,-1.19);//
 var gfr_dak =99.43* Math.pow(cyc,-1.5837);//

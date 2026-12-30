@@ -180,6 +180,18 @@ return true;
 var form
 function calculate_mis(form){
 form = document.getElementById('mis');
+    const positive=field=>Number.isFinite(+field.value) && +field.value>0;
+    const supplied=form.bmi_value.value.trim()!=="";
+
+    if (!positive(form.alb) || !positive(form.fe_value) || (supplied ? !positive(form.bmi_value) : !(positive(form.weight)&&positive(form.height)))) {
+      "report bmi_report weight_report height_report comment_report comment1_report mis_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      document.querySelectorAll('[id^="8radio"],[id^="9radio"],[id^="10radio"]').forEach(r=>r.checked=false);
+      return;
+    }
+
 var x=0;
 var alb=form.alb.value;
 var tibc=0;
@@ -319,7 +331,7 @@ var xbmi=height*height;
 xbmi=weight/xbmi;
 bmi=xbmi;
 
-if (bmi_value > 0.1){
+if (supplied){
 bmi=bmi_value;
 }
 
@@ -352,7 +364,7 @@ document.getElementById("8radio1").checked=false;
 document.getElementById("8radio2").checked=false;
 document.getElementById("8radio3").checked=true;
 }
-else if  (isNan(bmi) ){
+else if  (isNaN(bmi) ){
 bmi="___";
 }
 
@@ -446,8 +458,8 @@ y="MIS is over four standard deviations from the mean";
 
 document.getElementById('report').innerHTML=x
 document.getElementById('bmi_report').innerHTML=Math.round(bmi*10)/10;
-document.getElementById('weight_report').innerHTML=Math.round(weight*10)/10;
-document.getElementById('height_report').innerHTML=Math.round(height*10)/10;
+document.getElementById('weight_report').innerHTML=positive(form.weight) ? Math.round(weight*10)/10 : "—";
+document.getElementById('height_report').innerHTML=positive(form.height) ? Math.round(height*10)/10 : "—";
 document.getElementById('comment_report').innerHTML="<b>"+y+"</b>";
 document.getElementById('comment1_report').innerHTML="<b>"+ y +"</b>";
 document.getElementById('mis_report').innerHTML=x;

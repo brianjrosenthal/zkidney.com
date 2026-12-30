@@ -22,18 +22,29 @@ var form
 function correct_na(form,glu,na) {
 
 form = document.getElementById('correct_na_form');
+    if (!"glu na".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    })) {
+      "c_na_report c_na_message_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var na  =form.na.value
 var glu =form.glu.value
  
  
-var c_na=eval(glu)-100
+var c_na=Number(glu)-100
 c_na=0.016*c_na
-c_na=eval(na)+eval(c_na)
+c_na=Number(na)+Number(c_na)
 c_na=Math.round(c_na*1)/1; 
 document.getElementById('c_na_report').innerHTML=c_na;
 
 
-if(glu < 100){c_na_message ='Test invalid for glucose less than 100' }
+if(glu < 100){document.getElementById("c_na_report").textContent="—";c_na_message ='Test invalid for glucose less than 100' }
 else if(glu >= 100){c_na_message='Calculation corrects serum sodium for glucose greater than 100';}
 
 

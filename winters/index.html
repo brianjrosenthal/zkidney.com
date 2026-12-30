@@ -115,8 +115,19 @@ tr:nth-child(even) {background: #EEE;}
                         var form
 			function add(form,bicarb){
                         form=document.getElementById('winters_form');
+    if (!"bicarb".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    })) {
+      "calculated_pco2".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
                         var bicarb=form.bicarb.value;
-			var pco2=(eval(bicarb)*1.5)+8
+			var pco2=(Number(bicarb)*1.5)+8
                         var pco21=pco2-2
                         var pco22=pco2+2
                         document.getElementById('calculated_pco2').innerHTML=pco21+ ' to ' +pco22;

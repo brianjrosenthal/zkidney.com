@@ -19,9 +19,14 @@ html::before{content:"";display:block;height:56px}
                         var form
                          function add(form,sys,dias){
                         form=document.getElementById('map_form');
+    if (!"sys dias".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+    }) || +form.sys.value < +form.dias.value || +form.sys.value===0) { form.map.value=""; return; }
+
                         var sys=form.sys.value;
                         var dias=form.dias.value;
-			var map=eval(dias)+(eval(sys)-eval(dias))/3
+			var map=Number(dias)+(Number(sys)-Number(dias))/3
 			form.map.value=Math.round(map*1)/1
 			}
   

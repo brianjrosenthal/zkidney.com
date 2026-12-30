@@ -24,9 +24,20 @@ html::before{content:"";display:block;height:56px}
                         
 			function add(form,cal,alb){
                         form=document.getElementById('ca_form');
+    if (!"cal alb".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    })) {
+      "corr_calculated".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
                         var cal=form.cal.value;
                         var alb=form.alb.value;
-			corr=eval(cal)+0.8*(4-eval(alb))
+			corr=Number(cal)+0.8*(4-Number(alb))
                         corr=Math.round(corr*10)/10
                         document.getElementById('corr_calculated').innerHTML='<b>'+corr+' mg/dL</b>'
 			}

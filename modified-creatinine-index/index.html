@@ -156,7 +156,18 @@ function calculateMCI( cr, female_sex_p, age, spktv)
 {
 
         var form
-        form=document.getElementById('mci_form'); 
+        form=document.getElementById('mci_form');
+    if (!"cr age spktv".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    })) {
+      "crsi_report mci_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+ 
         var cr = form.cr.value;
         var spktv=form.spktv.value;
         var age = form.age.value;

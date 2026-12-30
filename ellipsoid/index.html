@@ -49,8 +49,8 @@ lelli=Math.round(lelli*10)/10;
 relli=Math.round(relli*10)/10;
 
 
-document.getElementById("lelli_report").innerHTML ='<b>  '+ lelli+ 'cc</b>';
-document.getElementById("relli_report").innerHTML ='<b>  '+ relli+ 'cc</b>';
+document.getElementById("lelli_report").innerHTML =[la,lb,lc].every(x=>+x>0 && Number.isFinite(+x)) ? '<b>  '+ lelli+ 'cc</b>' : "—";
+document.getElementById("relli_report").innerHTML =[ra,rb,rc].every(x=>+x>0 && Number.isFinite(+x)) ? '<b>  '+ relli+ 'cc</b>' : "—";
 
 }
 </script>

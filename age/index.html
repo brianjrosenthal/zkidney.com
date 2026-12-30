@@ -153,6 +153,17 @@ function addCommas(nStr)//formats string values with commas;
 var form
 function birthdays(form,month,day,year,planets) {
 form=document.getElementById('bdays');
+    const yearText=form.year.value.trim(), mth=Number(form.month.value), dayOfMonth=Number(form.date.value);
+    const entered=new Date(Number(yearText),mth-1,dayOfMonth);
+
+    if (!/^\d{4}$/.test(yearText) || entered.getFullYear()!==Number(yearText) || entered.getMonth()+1!==mth || entered.getDate()!==dayOfMonth || entered>new Date()) {
+      "birthdate_report for_ms daysLeft conception_report hoursLeft minutesLeft secondsLeft yearsLeft monthsLeft daystobirthday planet_report planet_years".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var today = new Date()
 var getYear=form.year.value
 var y=getYear

@@ -219,6 +219,17 @@ var form
 function osmolal(form,na,glu,bun,ser_osm) {
 
 form = document.getElementById('osmolal_form');
+    if (!"na glu bun ser_osm".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+    }) || !(Number(form.na.value)>0 && Number(form.ser_osm.value)>0)) {
+      "osmolal_calc_report osmolal_gap_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var na  =form.na.value
 na=na*2
 var glu =form.glu.value
@@ -226,8 +237,8 @@ glu=glu/18
 var bun =form.bun.value
 bun=bun/2.8
 var ser_osm  =form.ser_osm.value
-var osmolal_calc=eval(na)+eval(bun)+eval(glu)
-var osmolal_gap=eval(ser_osm)-eval(osmolal_calc)
+var osmolal_calc=Number(na)+Number(bun)+Number(glu)
+var osmolal_gap=Number(ser_osm)-Number(osmolal_calc)
 
 document.getElementById('osmolal_calc_report').innerHTML=round(osmolal_calc);
 document.getElementById('osmolal_gap_report').innerHTML=round(osmolal_gap);

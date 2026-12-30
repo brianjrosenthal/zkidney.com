@@ -235,6 +235,17 @@ function radio_val(items,defaultVal)
 function s3_calculate( age, gfr, proteinuria_p,diabetes_p) {
 var form;
 form = document.getElementById('s3_form');
+    if (!"age gfr".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    })) {
+      "age_report risk_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var proteinuria_p;;
 var stage= 'stage 3'
 var proteinuria_p = (radio_val(form.proteinuria_p,0) > 0); // 0 means no risk
@@ -243,7 +254,7 @@ var age=document.getElementById('age').value;
 var gfr=document.getElementById('gfr').value;
 var risk = 0;
 age=eval(age/2);
-age=eval(gfr)+eval(age);
+age=Number(gfr)+Number(age);
 document.getElementById('age_report').innerHTML = Math.round(age);
 
 if (gfr >=30 && gfr < 60) {

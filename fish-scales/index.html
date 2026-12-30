@@ -222,11 +222,22 @@ var r_message
 function fish_calc(form,girth,length,fc)
 {
 form=document.getElementById('fish_form');
+    if (!"lngth".split(" ").every(key => {
+      const value = form.elements.namedItem(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    }) || (!["2700","3500"].includes(form.fc.value) && !(Number(form.girth.value)>0 && Number.isFinite(+form.girth.value)))) {
+      "weight_report fc_report".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
+
 var g=form.girth.value;
 var l=form.lngth.value;
 
-l=parseInt(l)
-g=parseInt(g)
+l=Number(l)
+g=Number(g)
 var r=form.fc.value
 var r_op=form.fc.selectedIndex;
 var r_ret=form.fc.options[r_op].value;

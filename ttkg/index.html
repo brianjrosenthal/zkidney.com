@@ -61,6 +61,20 @@ var una =document.getElementById('una').value;
 
 
 
+
+    if (!"sosm uosm sk".split(" ").every(key => {
+      const value = document.getElementById(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) > 0;
+    }) || !"uk una".split(" ").every(key => {
+      const value = document.getElementById(key).value.trim();
+      return value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+    })) {
+      "ttkg_report ttkg_explanation".split(" ").forEach(id => {
+        const out = document.getElementById(id);
+        if (out) out.textContent = "—";
+      });
+      return;
+    }
 var ttkg1=sosm*uk;
 var ttkg2=sk*uosm;
 var ttkg=ttkg1/ttkg2
@@ -94,6 +108,8 @@ ttkg=Math.round(ttkg);
 }
 
 var explanation="__"
+if (!Number.isFinite(ttkg)) explanation="";
+else
 if ((ttkg >= 6)&&(sk>=5)){
 explanation="This is expected in hyperkalemia. Here the serum K is "+sk+"meq/L."
 }
