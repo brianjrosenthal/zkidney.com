@@ -83,8 +83,8 @@ adj=round(adj)
 
 
 if (kg_p >0){
-act_lb*=2.2
-std_lb*=2.2
+act_lb=Number(form.actual.value)
+std_lb=Number(form.standard.value)
 adj_lb=adj_lb*1
 }
 else {
@@ -126,7 +126,7 @@ Kilograms<input type=radio name=kg_p value=0 onCheck="abw(this.form)" CHECKED>
 Pounds<input type=radio name=kg_p value=1 onCheck="abw(this.form)"><br>
 Actual Dry Weight<input type=text name=actual size=6 value=80 onKeyUp="abw(this.form)">
 Standard Weight (NHANES2)<input type=text name=standard size=6 value=68 onKeyUp="abw(this.form)"><br>
-Adjusted Weight = abw +(abw - sbw)*25 = <span id=adj_report>???</span><br>
+Adjusted Weight = abw + (sbw - abw) * 0.25 = <span id=adj_report>???</span><br>
 <hr>
 POUNDS: actual body weight:<span id=act_lb_report>???</span> 
 standard body weight:<span id=std_lb_report>???</span> 
