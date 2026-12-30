@@ -166,17 +166,17 @@ function calculateBMR(form,wt,weight_metric_p,feet,inches,height_metric_p,gender
             var inches=document.getElementById("inches").value;
             var centimeters=document.getElementById("centimeters").value;
            
-             inches = parseInt(inches);
-            feet = parseInt(feet);
-            wt= parseInt(wt);
-            centimeters=parseInt(centimeters);
+             inches = Number(inches);
+            feet = Number(feet);
+            wt= Number(wt);
+            centimeters=Number(centimeters);
             var ht=0
 
 
       var height_metric_p 
        
 
-       if (window.document.bmr.height_metric_p[0].checked) 
+       if (window.document.bmr.height_metric_p[1].checked) 
         {
      
         document.getElementById("feet").style.display="inline";
@@ -207,14 +207,18 @@ function calculateBMR(form,wt,weight_metric_p,feet,inches,height_metric_p,gender
 
 
 
-          wt = wt * (weight_metric_p ? 1 :.45); // converts weight to pounds
+          wt = wt * (weight_metric_p ? 1 :.45359237); // converts pounds to kilograms
         
       
         
       
        var mf=gender_sex_p
 
- //Harris-Benedict
+ if (!(ht>0 && wt>0 && age>0 && Number.isFinite(+age) && Number.isFinite(+ht) && Number.isFinite(+wt))) {
+ ['m_bmr_report', 'hb_bmr_report', 'hb_calories_report', 'm_calories_report', 'calories_min_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+//Harris-Benedict
 
 var hb=0
 var hbwt=wt
@@ -252,7 +256,7 @@ mage*=5;
 
 }
 else { 
-var m=161
+var m=-161
 mwt*=10; 
 mht*=6.25; 
 mage*= 5;
@@ -309,7 +313,7 @@ document.getElementById('calories_min_report').innerHTML=calories_min;
 
 <h3>WEIGHT</h3>
 <input id="wt" type="text" size=4 value=70 ><br>
- <input type="radio" name="weight_metric_p"  CHECKED >
+ <input type="radio" name="weight_metric_p" value="1" CHECKED >
       kg
       <input type="radio" name="weight_metric_p" value="0" >
       pounds
@@ -330,7 +334,7 @@ document.getElementById('calories_min_report').innerHTML=calories_min;
 
   </p>
 HARRIS-BENEDICT BMR:  <span id="hb_bmr_report">___</span><br>
-  MUFFLIN BMR: <span id="m_bmr_report">___</span></br>
+  MIFFLIN–ST JEOR BMR: <span id="m_bmr_report">___</span></br>
   <H3>ACTIVITY INDEX</H3></p>
 <table>
 <tr><th>Factor</th><th>Activity</th><th>Description</th</tr>
@@ -348,7 +352,7 @@ HARRIS-BENEDICT BMR:  <span id="hb_bmr_report">___</span><br>
 <option value="1.9">Extreme
 </select>
 <p>HARRIS-BENEDICT BMR = Calorie Needs <span id=hb_calories_report>___</span>.<br>
-MUFFLIN EQUATION FOR BMR = Calorie Needs <span id=m_calories_report>___</span>.<br>
+MIFFLIN–ST JEOR EQUATION FOR BMR = Calorie Needs <span id=m_calories_report>___</span>.<br>
 CALORIES PER MINUTES=Total daily calories divided by minutes/day,<br> (based on activity) is <span id="calories_min_report">__</span>.<br></p>
 
 </FORM>

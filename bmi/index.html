@@ -108,7 +108,7 @@ return mnth.MONTH[mnth.getUTCMonth()];
 
  function kilogramsCalc(lb)
         {
-        kilograms=lb*.45;
+        kilograms=lb*.45359237;
         return kilograms; 
         }
 
@@ -127,10 +127,10 @@ function calculate(form,feet,inches,centimeters,weight,height_metric_p,weight_me
             var weight=document.getElementById("weight").value;
 
 
-            inches = parseInt(inches);
-            feet = parseInt(feet);
-            weight= parseInt(weight);
-            centimeters=parseInt(centimeters);
+            inches = Number(inches);
+            feet = Number(feet);
+            weight= Number(weight);
+            centimeters=Number(centimeters);
         
 
 //converts inches to centimeters
@@ -153,10 +153,14 @@ function calculate(form,feet,inches,centimeters,weight,height_metric_p,weight_me
         
 //converts pounds to kilograms          
         
-          weight=weight*((window.document.bmi.weight_metric_p[0].checked)?.45:1);
+          weight=weight*((window.document.bmi.weight_metric_p[0].checked)?.45359237:1);
          
  
-            var x = centimeters;
+            if (!(centimeters>0 && weight>0 && Number.isFinite(centimeters) && Number.isFinite(weight))) {
+ ['output', 'output1'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+var x = centimeters;
             var y = weight;
             //convert cms to meters
 

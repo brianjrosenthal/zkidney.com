@@ -238,7 +238,7 @@ return mnth.MONTH[mnth.getUTCMonth()];
         if (weight_metric == 'pounds') {
             weight_kg *= 0.45359237;
         }
-        if (weight_kg <= .0001) weight_kg = .0001;
+        if (!(weight_kg>0 && Number.isFinite(+weight_kg) && Number.isFinite(UUN) && UUN>=0)) return "—";
         var protein_intake = (weight_kg*0.031+UUN)*6.25;
                  Math.round(weight_kg*0.031*100)/100;
         var UN=(weight_kg*0.031+UUN);
@@ -246,7 +246,7 @@ return mnth.MONTH[mnth.getUTCMonth()];
         var protein_intake_kg=protein_intake/weight_kg;
         protein_intake_kg=Math.round(protein_intake_kg*100)/100;
 
-   return "(UUN + (" + weight_kg + " kg * 0.031)) * 6.25 or U, which is " + UUN+ " * 6.25 =  " 
+   return "(UUN + (" + weight_kg + " kg * 0.031)) * 6.25 =  " 
         + Math.round(protein_intake*10) / 10+" grams/day.<br>Protein intake/weight= "+protein_intake_kg+ " gm/kg.<br>" ;
  
       

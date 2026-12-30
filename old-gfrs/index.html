@@ -206,7 +206,7 @@ return mnth.MONTH[mnth.getUTCMonth()];
 
  function kilogramsCalc(lb)
         {
-        kilograms=lb*.45;
+        kilograms=lb*.45359237;
         return kilograms; 
         }
 
@@ -506,14 +506,14 @@ document.getElementById('arg1_report').innerHTML='in a '  +age+ ' year old ' +ra
             weight=document.getElementById("weight").value;
             
        //  if (IsNumeric(feet)) {
-                 feet=parseInt(feet);
+                 feet=Number(feet);
        //  }
       //   if (IsNumeric(inches)) {
-                inches=parseInt(inches);
+                inches=Number(inches);
 //}
 
-            centimeters=parseInt(centimeters);
-            weight=parseInt(weight);
+            centimeters=Number(centimeters);
+            weight=Number(weight);
             
 
 
@@ -552,7 +552,7 @@ else
 //converts pounds to kilograms          
         if (weight_metric_p > 0) 
         {
-        weight=weight*.45;
+        weight=weight*.45359237;
         }
         else 
        {
@@ -753,8 +753,8 @@ window.onload = function() {
 <td valign=bottom style="font-size:11px;text-align:center;">MDRD STUDY</td></tr>
 <tr>
 <td valign=bottom style="font-size:13px;text-align:center;font-weight:bold;"><span id="epi_report" ></span></td>
-<td valign=bottom style="font-size:13px;text-align:center;font-weight:bold;"><span id="cysepi_report"></span></td>
 <td valign=bottom style="font-size:13px;text-align:center;font-weight:bold;"><span id="cystatin_report" ></span></td>
+<td valign=bottom style="font-size:13px;text-align:center;font-weight:bold;"><span id="cysepi_report"></span></td>
 <td valign=bottom style="font-size:13px;text-align:center;font-weight:bold;"><span id="mdrd_report"></span></td>
 
 </tr>

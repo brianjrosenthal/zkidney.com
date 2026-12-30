@@ -275,11 +275,11 @@ form=document.getElementById('bac_form');
 
    
 
-oz1*=(oz_metric_p ? 1:29.6 ); //default to milliliters
-oz2*=(oz_metric_p ? 1:29.6 ); //default to milliliters
-oz3*=(oz_metric_p ? 1:29.6 ); //default to milliliters
-oz4*=(oz_metric_p ? 1:29.6 ); //default to milliliters
-oz5*=(oz_metric_p ? 1:29.6 ); //default to milliliters
+oz1*=(oz_metric_p ? 1:29.5735295625 ); //default to milliliters
+oz2*=(oz_metric_p ? 1:29.5735295625 ); //default to milliliters
+oz3*=(oz_metric_p ? 1:29.5735295625 ); //default to milliliters
+oz4*=(oz_metric_p ? 1:29.5735295625 ); //default to milliliters
+oz5*=(oz_metric_p ? 1:29.5735295625 ); //default to milliliters
  
 
 
@@ -346,23 +346,17 @@ document.getElementById("r5").style.display="none"
 
 grams=oz;
 form.grams.value=round(grams)
-      vd= wt*(wt_metric_p ? 454:1000)*(female_sex_p? 68:55)/1000; // kg, vol distribution
+      vd= wt*(wt_metric_p ? 453.59237:1000)*(female_sex_p? 68:55)/1000; // kg, vol distribution
       vd/=100
 form.vd.value=round(vd)
 bac=(grams/vd)/10
 bac-=(.015*t);     
 
-bac=round1(bac);
+bac=Number.isFinite(bac) && t>=0 && wt>0 && grams>=0 ? round1(Math.max(0,bac)) : "—";
 document.getElementById('bac_value').innerHTML = '<b>'   +bac+  '</b>' ;
 
 
-       if (bac >= .1){bac_message="<h1>You are legally intoxicated and should not drive. Either have a friend drive you home or call a cab.</h1>";}
-        else if (bac < .1 && bac >=.08){bac_message="<h1>You are legally intoxicated and should not drive. Either have a friend drive you home or call a cab.</h1>";}
-       else if (bac < .08 && bac >= .05){bac_message="<h1>You are intoxicated, and although you have not reached the legal limit, the concentration in you blood stream may not have peaked.</h1> ";}
-        else if (bac < .049 && bac >= .0){bac_message="<h1>You are not legally intoxicated. However, if you plan to drive you should quit drinking now</h1>";}
-        else if (bac < 0){bac_message="<h1>You have no detectable alcohol in your bloodstream. You can be the designated driver if you do not drink tonight.</h1>";}
-        
-        
+       var bac_message='This estimate cannot establish driving safety or legal impairment. If you have been drinking, do not drive. Arrange a sober ride.';
  document.getElementById('bac_statement').innerHTML = '<b style="color:red;">'  +bac_message+ '</b>' ;
 
 

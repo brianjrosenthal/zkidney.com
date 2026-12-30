@@ -223,6 +223,11 @@ return mnth.MONTH[mnth.getUTCMonth()];
                         form=document.getElementById('hh_form');
                         var hco3=form.hco3.value;
                         var co2=form.co2.value;
+if (!(co2>0 && hco3>0 && Number.isFinite(+co2) && Number.isFinite(+hco3))) {
+ ['ph_calculated'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+// Check the values before dividing.
                         
                         
                         var ph=eval(hco3) / ( 0.03*eval(co2) );

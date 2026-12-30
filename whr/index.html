@@ -102,6 +102,10 @@ function calculate(form, hip_centimeters, waist_centimeters, hip_inches, waist_i
                }
 var w = waist_centimeters
 var h = hip_centimeters
+if (!(w>0 && h>0 && Number.isFinite(w) && Number.isFinite(h))) {
+ ['whr_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
 var whr =w/h
 whr=round(whr)
 

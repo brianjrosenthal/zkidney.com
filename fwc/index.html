@@ -27,7 +27,11 @@ html::before{content:"";display:block;height:56px}
                         var uosm=form.uosm.value;
                         var sosm=form.sosm.value;
                      
-                        var temp=eval(uosm)/eval(sosm)
+                        if (!(uosm>0 && sosm>0 && vol.trim()!=="" && vol>=0 && Number.isFinite(+vol) && Number.isFinite(+sosm) && Number.isFinite(+uosm))) {
+ ['fwc_calculated'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+var temp=eval(uosm)/eval(sosm)
                       
                         temp=1-temp
            

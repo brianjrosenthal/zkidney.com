@@ -166,6 +166,10 @@ var cr=document.getElementById('cr').value;
 var na=document.getElementById('na').value
 
 
+if (!(["bili","inr","cr","na"].every(function(id){var val=Number(document.getElementById(id).value);return val>0 && Number.isFinite(val);}))) {
+ ['meld_report', 'meld_na_report', 'meld_refit_report', 'meld_refitna_report', 'mortality_r', 'mortality_na_r', 'mortality_refit_r', 'mortality_refitna_r'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
 var meld1=3.78*Math.log(bili);
 
 var meld2=11.2*Math.log(inr);
@@ -196,7 +200,7 @@ var meldna1= eval(meld)-eval(na1);
 var meldna2=0.025*meld ;
 var meldna3=140-eval(na1); 
 meldna3=meldna3*meldna2;
-var meldna4=meldna1+meldna3+140;
+var meldna4=meldna1-meldna3+140;
 var meldna=Math.round(meldna4*1)/1;
 var inr1=1
 if (inr<1){inr1=1;}
@@ -217,10 +221,10 @@ var meldrefitna1= 4.258*Math.log(bili);
 var meldrefitna2=6.792*Math.log(cr2);
 var meldrefitna3=8.290*Math.log(inr1);
 var meldrefitna4=140-na1;
-var meldrefitna5=.652*meldrefitna4;
+var meldrefitNaMain=.652*meldrefitna4;
 var meldrefitna5=0.194*meldrefitna4*bili2;
 var meldrefitna6=6.327;
-var meldrefitna=meldrefitna1+meldrefitna2+meldrefitna3+meldrefitna4-meldrefitna5+meldrefitna6;
+var meldrefitna=meldrefitna1+meldrefitna2+meldrefitna3+meldrefitNaMain-meldrefitna5+meldrefitna6;
 meldrefitna=Math.round(meldrefitna*1)/1;
 
 
@@ -251,18 +255,19 @@ document.getElementById('mortality_refitna_r').innerHTML=''+mortality_refitna+'%
 <div style="display:block;font-family:helvetica,verdana,sans-serif;">
 
 <h2 Style="text-align:center;">MELD Na SCORE</h2>
+<p>Historical equations only. These results do not determine current transplant allocation. No dialysis adjustment is applied.</p>
 <h3 Style="text-align:center;">Stephen Z. Fadem, M.D</h3>
 
 
 
 MELD = 3.78[Ln serum bilirubin (mg/dL)] + 11.2[Ln INR] + 9.57[Ln serum creatinine (mg/dL)] + 6.43<br><br>
-All lower boundaries are 1<br>
+For MELD, the lower limits are 1 and the creatinine upper limit is 4 mg/dL.<br>
 
 MELDNa = MELD - Na - [0.025 X MELD X (140 - Na)] + 140<br><br>
-Sodium boundary is between 150-140<br>
+Sodium boundary is between 125 and 140 mEq/L<br>
 
 MELDRefit=4.082[Ln serum bilirubin (mg/dL)] + 10.671[Ln INR] + 8.485[Ln serum creatinine (mg/dL)] + 7.432<br><br>
-creatinine boundary is between .8 and 3.0. INR is between 1 and 3. Bilirubin_c is between 1 and 20.<br><br>
+creatinine boundary is between .8 and 3.0. INR is between 1 and 3. Only the ReFit sodium interaction caps bilirubin at 20 mg/dL.<br><br>
 
 MELDRefit_Na=4.258[Ln serum bilirubin(mg/dL)] + 6.792[Ln serum creatinine (mg/dL)] + 8.290[Ln INR] + 0.652 X (140-Na) &#8722; 0.194[(140-Na)] X serum bilirubin_c(mg/dL) + 6.327<br><br>
 <form id=meld_form>
@@ -276,13 +281,14 @@ Serum sodium<input type="text" size=4 id="na"  value=130 > in mmol/L<br>
 <HR>
 
 <table>
-<tr><td>PREDICTOR</td><td>SCORE</td><td>MORTALITY</td></tr>
+<tr><td>PREDICTOR</td><td>SCORE</td><td>HISTORICAL MELD RISK BANDS*</td></tr>
 <tr><td>MELD</td><td><span id="meld_report">___</span></td><td><span id="mortality_r">__</span></td></tr>
 <tr><td>MELDNa</td><td><span id="meld_na_report">___</span></td><td><span id="mortality_na_r">___</span></td></tr>
 <tr><td>MELDRefit</td><td><span id="meld_refit_report">___</span></td><td><span id="mortality_refit_r">___</span></td></tr>
 <tr><td>MELDRefitNa</td><td><span id="meld_refitna_report">___</span></td><td><span id="mortality_refitna_r">___</span></td></tr>
 
 </table>
+<p>*The same original MELD mortality bands are shown for comparison. They are not calibrated risk estimates for the sodium or ReFit models.</p>
 
 MELDNa: Meld score combined with serum sodium is an important predictor of mortality in patients on a liver transplant waiting list. N Engl J Med 2008;359:1018-26.<br>
 Gastroenterology. 2011 Jun;140(7):1952-60<br>

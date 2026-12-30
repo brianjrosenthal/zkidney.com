@@ -205,7 +205,7 @@ return mnth.MONTH[mnth.getUTCMonth()];
 
  function kilogramsCalc(lb)
         {
-        kilograms=lb*.45;
+        kilograms=lb*.45359237;
         return kilograms; 
         }
 
@@ -246,7 +246,7 @@ document.getElementById('wt_report').innerHTML=' Weight:' + round(wt) +' kg';
 }
 else{
 var wt_lb=wt;
-wt=eval(wt)/2.2;
+wt=Number(wt)*0.45359237;
 document.getElementById('wt_report').innerHTML=' Weight: '+ round(wt) +' kg  (' +round(wt_lb)+ ' lbs)';
 }
  
@@ -274,7 +274,7 @@ var alb_meas='g/L'
 }
 else{
 alb=alb*10
-var alb_meas='g/dL'
+var alb_meas='g/L'
 }
 
 var wlo_factor
@@ -297,7 +297,7 @@ var kh=ht
                                          } 
                         else {
                 kh =2.02*kh
-                kh =kh -0.4*age
+                kh =kh -0.04*age
                 kh =kh +64.19 //males  
                                  } 
  
@@ -315,19 +315,24 @@ var temp1 =h-100
 var temp2 =h-150
 temp2=temp2/wlo_factor
 wlo=temp1-temp2
+if (!(wlo>0 && wt>0 && alb>0 && Number.isFinite(+wlo) && Number.isFinite(+wt) && Number.isFinite(+alb) && (knee_ht_metric_p==0 || age>0))) {
+ ['gnri_report', 'risk_report', 'wlo_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
 h=round(h)
-gnri=eval(wt)/eval(wlo);
+gnri=Math.min(1,Number(wt)/wlo);
 gnri=41.7*gnri;
-var temp=alb*1.49;
+var temp=alb*1.489;
 gnri=eval(temp)+eval(gnri);
-gnri=Math.round(gnri);
+var rawGnri=gnri;
+gnri=Math.round(gnri*100)/100;
 wlo=Math.round(wlo);
 
 var risk
-if (gnri <82) {risk="HIGH RISK"} else if
-(gnri >=82 && gnri <92) {risk="MEDIUM RISK"} else if
-(gnri >=92 && gnri <98) {risk="LOW RISK"} else if
-(gnri >=98) {risk="NO RISK"} 
+if (rawGnri <82) {risk="HIGH RISK"} else if
+(rawGnri >=82 && rawGnri <92) {risk="MEDIUM RISK"} else if
+(rawGnri >=92 && rawGnri <=98) {risk="LOW RISK"} else if
+(rawGnri >98) {risk="NO RISK"} 
 
 document.getElementById('gnri_report').innerHTML="GNRI:  "+ gnri  +"<br> (ALB:"+alb+ "  " +g+ " in "+ alb_meas+")" ;
 document.getElementById('wlo_report').innerHTML=' IDEAL WT (Lorentz - Wlo):  '+wlo +  ' kg  (Ht: '  +   h  +'cm  by    '+ knee+ ')';
@@ -381,7 +386,7 @@ Gerontology 53:184-186: 2007</p>
  <hr>
 <p>For men: ht=(2.02 X knee height) - (0.04 X age)+64.19<br>For women: ht=(1.83 X knee height) - (0.24 X age)+84.88</p>
 <p>For men: Wlo = ht - 100 -((H-150)/4)<br>For women: Wlo = ht - 100 -((H-150)/2.5)<br><hr>
- GNRI = ( (albumin X 1.489) + (41.7 X measured weight/Wlo)<br>Wlo = Calculated Ideal Body Weight (Lorentz Formula)</P<br>
+ GNRI = (albumin in g/L × 1.489) + (41.7 × min[measured weight/Wlo, 1])<br>Wlo = Calculated Ideal Body Weight (Lorentz Formula)</P<br>
 
   <p>&copy; 2024 Stephen Z. Fadem, MD, FASN. All rights reserved.</p>
 </form>

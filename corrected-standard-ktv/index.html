@@ -250,7 +250,7 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
          var t1=eval(time)+35
 
          var t2=time/t1;
-         ektv=parseInt(35)+parseInt(time);
+         ektv=35+Number(time);
          ektv=parseFloat(time/ektv);
          ektv=parseFloat(ktve*ektv);
          var spktv=parseFloat(ektv/t2);
@@ -296,7 +296,7 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
         
       
       
-     // (1-exp(koa*(qb-qd)/qb*qd)))/(1/qb-1/qd*exp(koa*(qb-qd)/qb*qd)))
+     // (1−E)/(1/Qb−E/Qd), E=exp(KoA×(Qb−Qd)/(Qb×Qd)). For equal flows Q, K=KoA×Q/(KoA+Q).
        
        var deltaq=qb-qd;
        var multiq=qb*qd;
@@ -305,30 +305,34 @@ function do_ktv(form,kl,time,weight,prcnt,hb,height,age,N,gender_sex_p,height_me
        var recipqb=1/qb;
        var bottom=1/qd*temp;
        bottom=recipqb-bottom;
-       var k=top/bottom;
+       var k=Number(qb)===Number(qd) ? koa*qb/(Number(koa)+Number(qb)) : top/bottom;
        k=Math.round(k*100)/100;
       
   
-         document.getElementById('k_report').innerHTML=k;
+         document.getElementById('k_report').innerHTML=qb>0 && qd>0 && koa>0 && Number.isFinite(k)?k:"—";
       
        
          
         
 
       
-       document.getElementById('abc').innerHTML=Math.round(ktv*10)/10;
-       document.getElementById('def').innerHTML=Math.round(vol*100)/100;
-       document.getElementById('ghi').innerHTML=Math.round(ktve*100)/100;
-       document.getElementById('hij').innerHTML=Math.round(ektv*100)/100;
-      document.getElementById('klm').innerHTML=Math.round(spktv*100)/100;
-       document.getElementById('nop').innerHTML=Math.round(std*100)/100;
+       var validVolume=weight>0 && prcnt>0 && prcnt<=100 && Number.isFinite(vol);
+       var validDose=validVolume && kl>0 && time>0 && Number.isFinite(ktv);
+       var validBlood=validDose && form.hb.value>0 && hb>0;
+       var validSize=weight>0 && height>0 && age>0 && watson>0;
+       document.getElementById('abc').innerHTML=(validDose && Number.isFinite(ktv)) ? Math.round(ktv*10)/10 : "—";
+       document.getElementById('def').innerHTML=(validVolume && Number.isFinite(vol)) ? Math.round(vol*100)/100 : "—";
+       document.getElementById('ghi').innerHTML=(validBlood && Number.isFinite(ktve)) ? Math.round(ktve*100)/100 : "—";
+       document.getElementById('hij').innerHTML=(validBlood && Number.isFinite(ektv)) ? Math.round(ektv*100)/100 : "—";
+      document.getElementById('klm').innerHTML=(validBlood && Number.isFinite(spktv)) ? Math.round(spktv*100)/100 : "—";
+       document.getElementById('nop').innerHTML=(validBlood && N>0 && Number.isFinite(std)) ? Math.round(std*100)/100 : "—";
 
-      document.getElementById('watson_report').innerHTML=Math.round(watson*100)/100;
-      document.getElementById('dubois_report').innerHTML=Math.round(dubois*100)/100;
+      document.getElementById('watson_report').innerHTML=(validSize && Number.isFinite(watson)) ? Math.round(watson*100)/100 : "—";
+      document.getElementById('dubois_report').innerHTML=(validSize && Number.isFinite(dubois)) ? Math.round(dubois*100)/100 : "—";
 
-       document.getElementById('qrx').innerHTML=Math.round(watdub1*100)/100;
-       document.getElementById('qrs').innerHTML=Math.round(watdub*100)/100;
-       document.getElementById('tuv').innerHTML=Math.round(sanstd*100)/100;
+       document.getElementById('qrx').innerHTML=(validSize && Number.isFinite(watdub1)) ? Math.round(watdub1*100)/100 : "—";
+       document.getElementById('qrs').innerHTML=(validSize && Number.isFinite(watdub)) ? Math.round(watdub*100)/100 : "—";
+       document.getElementById('tuv').innerHTML=(validSize && validBlood && N>0 && Number.isFinite(sanstd)) ? Math.round(sanstd*100)/100 : "—";
      
 
 };
@@ -404,7 +408,7 @@ SAn-std Kt/V: <span id="tuv">san_std</span> per week<br>
 
   <h3 id="dialyzer_clearance">DIALYZER CLEARANCE</h3> 
 <p>
-  (1-exp(koa*(qb-qd)/qb*qd)))/(1/qb-1/qd*exp(koa*(qb-qd)/qb*qd)))<br>
+  (1−E)/(1/Qb−E/Qd), E=exp(KoA×(Qb−Qd)/(Qb×Qd)). For equal flows Q, K=KoA×Q/(KoA+Q).<br>
   KoA - Mass transfer coefficient - a constant that determines urea removal during dilayis.<br>
   qd - Dialysate Flow<BR>
   QB - Blood Flow</BR>
@@ -440,7 +444,7 @@ is lower for women than for men. In their paper, Daugirdas, Greene, Chertow and 
 <li><a href="http://touchcalc.com">TOUCHCALC.com</a><br> 
 <li><a href="http://touchcalc.com/calculators/ktv_quick">Touchcalc Kt/V Formulas</a><br>
 <li><a href="http://touchcalc.com/calculators/dialyzer_clearance"><sup>&#8224;</sup>Calculating Dialyzer Clearance</a><br>
- <li>The equation: (1-exp(koa*(qb-qd)/qb*qd)))/(1/qb-1/qd*exp(koa*(qb-qd)/qb*qd)))</li>
+ <li>The equation: (1−E)/(1/Qb−E/Qd), E=exp(KoA×(Qb−Qd)/(Qb×Qd)). For equal flows Q, K=KoA×Q/(KoA+Q).</li>
 <li><a href="https://zkidney.com/ktv_from_k">Estimate Kt/V from dialyzer clearance</a></li>
 <li><a href="https://zkidney.com/calculators/std_ktv">Corrected Standard Kt/V</a></li>
 <li><a href="https://zkidney.com/calculators/ktv_quick">Kt/V Quick</a></li>

@@ -202,7 +202,7 @@ minutesLeft=round(minutesLeft)
 secondsLeft=round(secondsLeft)
 yearsLeft=round(yearsLeft)
 monthsLeft=round(monthsLeft)
-var planet_revs=yearsLeft/planets
+var planet_revs=for_ms/msPerDay/365.2425/planets
 
 planet_revs=round2(planet_revs)
 document.getElementById('birthdate_report').innerHTML = getTheDay(birthdate)+',  ' +getTheMonth(birthdate) +' ' +birthdate.getDate()+', '+birthdate.getFullYear()+'.';  

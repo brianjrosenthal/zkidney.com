@@ -151,11 +151,11 @@ var weight = form.weight.value;
 var feet=form.feet.value;
 var inches=form.inches.value;
 var height=feet*12;
-height=feet+inches
+height=height+Number(inches)
 height=height*2.54; //converts to cm
 height=height/100;//converts to meters
 
-var ml=oz*28.375;
+var ml=oz*29.5735295625;
 var age=form.age.value;
 
 var d=0.789; // density in grams/ml
@@ -166,7 +166,7 @@ var etoh=ml*per;// percent  times the volume
 etoh=d*etoh ;//corrects for density of alcohol
 var tbw 
 
-weight=weight*0.45 ;//convert from pounds to kg
+weight=weight*0.45359237 ;//convert from pounds to kg
 
 var female_sex_p = (radio_val(form.female_sex_p,1) > 0); // default male
 var gender="" ;  
@@ -178,7 +178,7 @@ var gender="" ;
 tbw=0
 wt=weight*0.2466
 ht=height*10.69
-tbw=2.097+wt+ht;
+tbw=-2.097+wt+ht;
      
 }
 else if (female_sex_p==0) //male
@@ -204,32 +204,14 @@ elim=Math.round(elim*10000)/10000;
 
  
 
-if (bac == "NaN") {
-document.getElementById('bac_message').innerHTML ="<b>NaN means Not a Number - wrong entry (you might be too drunk to do this!!).</b>";
- 
-}
-else if (bac >= 0.08) {
-document.getElementById('bac_message').innerHTML = "<b>Call <a href='http://uber.com'>Uber</A>!! Do not drive!! You are legally intoxicated.</b>";
- }
-else if ((bac < 0.08) && (bac >= .049)){
-document.getElementById('bac_message').innerHTML ="<b>You are not legally intoxicated based on this formula, but quit now.</b>";
-}
-else if ((bac < 0.049) && (bac > 0.0)){
-document.getElementById('bac_message').innerHTML ="<b>You are not legally intoxicated.</b>";
-}
-else if ((bac <= 0)|| (bac=-bac)) {
-(bac=0);
-
-document.getElementById('bac_message').innerHTML ="<b>There is a negligible amount of alcohol in your system. You should be the designated driver</b>";
-} 
-
-bac=Math.round(bac*1000)/1000;
+document.getElementById('bac_message').textContent='This estimate cannot establish driving safety or legal impairment. If you have been drinking, do not drive. Arrange a sober ride.';
+bac=Number.isFinite(bac) && weight>0 && height>0 && tbw>0 && hr>=0 && per>=0 && per<=1 && oz>=0 ? Math.round(Math.max(0,bac)*1000)/1000 : '—';
 document.getElementById('bac_report').innerHTML = '<b>' + bac + '%  </b>';
 
 weight=Math.round(weight*1)/1;
 wt=Math.round(wt*1)/1;
 etoh=Math.round(etoh*1)/1;
-document.getElementById('info_report').innerHTML='<br>Gender:'+gender+  '<br>Weight: '+weight+ ' kg<br>Height: '+height+' meters<br>TBW (Watson): '+tbw+' liters<br>Alcohol content corrected for density: '+etoh+' grams<br>Elimination rate: '+elim+ '  mg%<br>Hours since starting: '+hr+ '.<br>';
+document.getElementById('info_report').innerHTML='<br>Gender:'+gender+  '<br>Weight: '+weight+ ' kg<br>Height: '+height+' meters<br>TBW (Watson): '+tbw+' liters<br>Alcohol content corrected for density: '+etoh+' grams<br>Elimination rate: '+elim+ '  percentage points per hour<br>Hours since starting: '+hr+ '.<br>';
 //  End -->
 }
 </script>
@@ -368,13 +350,8 @@ Hours Consuming Drink<input  style="color:b0232b;"  type="text" name="hours"id="
         <b>BAC Analysis: </b><span id="bac_message">____</span></h4>
 <p><span id="info_report">___</span></p>
 <p>
-Blood Alcohol Level percent = (v X z X d)/(r X M) - &#946; *t <br>
-v = volume<br>
-z = percent per volume<br>
-d = density of alcohol (0.789 g/mL)<br>
-M= weight converted to kg<br>
-R = Rho - .73 for men and .66 for women (from Widmark)<br>
-&#946;=beta= elimination rate  0.17*BAC<br>
+Estimated percentage at time zero = mL consumed × alcohol fraction × 0.789 g/mL / (10 × Watson total body water in liters).<br>
+This legacy estimate subtracts 17% of the initial value per hour. Actual elimination varies.<br>
 t= time - Hours since drinking started<br>
         </p>
 </form>

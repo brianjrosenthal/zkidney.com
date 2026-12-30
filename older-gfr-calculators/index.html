@@ -276,14 +276,14 @@ var weight_metric_p = document.getElementById('weight_metric_p').checked;
             weight=document.getElementById("weight").value;
             
        //  if (IsNumeric(feet)) {
-                 feet=parseInt(feet);
+                 feet=Number(feet);
        //  }
       //   if (IsNumeric(inches)) {
-                inches=parseInt(inches);
+                inches=Number(inches);
 //}
 
-            centimeters=parseInt(centimeters);
-            weight=parseInt(weight);
+            centimeters=Number(centimeters);
+            weight=Number(weight);
             
 
 
@@ -322,7 +322,7 @@ else
 //converts pounds to kilograms          
         if (weight_metric_p > 0) 
         {
-        weight=weight*.45;
+        weight=weight*.45359237;
         }
         else 
        {

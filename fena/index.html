@@ -24,6 +24,11 @@ var na  = document.getElementById('na').value;
 var cr  = document.getElementById('cr').value;
 var una  = document.getElementById('una').value;
 var ucr = document.getElementById('ucr').value;
+if (!(na>0 && cr>0 && una.trim()!=="" && una>=0 && ucr>0 && [na,cr,una,ucr].every(function(n){return Number.isFinite(+n);}))) {
+ ['fena_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+// Check the values before dividing.
 var fena = una/ucr
 var temp = na/cr
 fena = fena/temp

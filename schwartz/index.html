@@ -57,8 +57,8 @@ function calculateGFR() {
                document.getElementById('cystatin_report').innerHTML = '<b>Cystatin C was determined by <A  href="http://nephron.org/cystatin_nkf" target="_blank">Dako turbidometry</a> in the formula generation. The calculation is based on enzymatic creatinine values traceable to <a href="http://nephron.org/cystatin_resources"> IDMS</a>.</b></br>';
                } 
           else if (cystatinUnits =='dade') {
-              cystatin=cystatin*0;
-             document.getElementById('cystatin_report').innerHTML = '<b>The Nephelometric cystatin C estimating formula by <A  href="http://nephron.org/cystatin_nkf"  target="_blank">  Siemens Dade-Behring </a>should be available in 2011. The calculation is based on enzymatic creatinine values traceable to <a href="http://nephron.org/nephsites/nic/cystatin_resources"> IDMS</a>.</b></br>'; 
+              cystatin=Number(cystatin);
+             document.getElementById('cystatin_report').innerHTML = '<b>The Nephelometric cystatin C estimating formula by <A  href="http://nephron.org/cystatin_nkf"  target="_blank">  Siemens Dade-Behring </a>is not implemented on this page. The calculation is based on enzymatic creatinine values traceable to <a href="http://nephron.org/nephsites/nic/cystatin_resources"> IDMS</a>.</b></br>'; 
              
                }
            
@@ -129,7 +129,7 @@ cb=Math.round(cb*100)/100;
 
  
 
-if (cystatinUnits =='dade') {gfr=0;}
+
  
  var wrong_gfr = (gfr > 75|| gfr < 15);
 if (gfr >75){gfr=">75";}
@@ -181,7 +181,10 @@ else {
          document.getElementById('wrong_bun_report').innerHTML ='<br>';
               }
 
-document.getElementById('results').innerHTML = gfr +' ml/min/1.73 m<sup>2</sup><br>';
+if (cystatinUnits==="dade") {
+ document.getElementById("wrong_gfr_report").textContent="";
+ document.getElementById("results").textContent="Combined estimate unavailable for this assay.";
+} else document.getElementById('results').innerHTML = gfr +' ml/min/1.73 m<sup>2</sup><br>';
 document.getElementById('results_bun').innerHTML = Math.round(bun_true*100)/100 + ' '+ bunUnits+'<br>';
 document.getElementById('results_creatinine').innerHTML = Math.round(creatinine_true*100)/100 + ' '+ creatinineUnits+'<br>';
 document.getElementById('results_height').innerHTML = Math.round(height_true*1000)/1000+ '  meters<br>';
@@ -189,7 +192,7 @@ document.getElementById('results_gender').innerHTML = gender  + ' ( value=  ' + 
 document.getElementById('results_age').innerHTML = age  + ' years old<br>';
 document.getElementById('cystatin_c_value_report').innerHTML=cystatin+ ' mg/L<br>';
 document.getElementById('bedside_results').innerHTML = bedside +' ml/min/1.73 m<sup>2</sup><br>';
-document.getElementById('cb_results').innerHTML = cb +' ml/min/1.73 m<sup>2</sup><br>';
+document.getElementById('cb_results').innerHTML = wrong_height ? 'Invalid height' : cb +' ml/min/1.73 m<sup>2</sup><br>';
 }
 
 	

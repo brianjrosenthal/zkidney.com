@@ -64,13 +64,13 @@ function calculate(form, waist_centimeters,  waist_inches,  waist_metric_p,feet,
              var weight_metric_p
              var height_metric_p
              var waist_metric_p
-             waist_inches=parseInt(waist_inches);
-            waist_centimeters=parseInt(waist_centimeters);
-            feet=parseInt(feet);
-            inches=parseInt(inches);
+             waist_inches=Number(waist_inches);
+            waist_centimeters=Number(waist_centimeters);
+            feet=Number(feet);
+            inches=Number(inches);
      
-            centimeters=parseInt(centimeters);
-            weight=parseInt(weight);
+            centimeters=Number(centimeters);
+            weight=Number(weight);
    
       
 
@@ -98,7 +98,7 @@ function calculate(form, waist_centimeters,  waist_inches,  waist_metric_p,feet,
         
        
         
-          weight=weight*((window.document.wwi.weight_metric_p[0].checked)?.45:1);
+          weight=weight*((window.document.wwi.weight_metric_p[0].checked)?.45359237:1);
          
      
 
@@ -132,7 +132,11 @@ function calculate(form, waist_centimeters,  waist_inches,  waist_metric_p,feet,
 
     
           
-            var x = centimeters;
+            if (!(weight>0 && centimeters>0 && waist_centimeters>0 && Number.isFinite(weight) && Number.isFinite(centimeters) && Number.isFinite(waist_centimeters))) {
+ ['wwi_report', 'bmi_report', 'explain_bmi', 'explain_wwi', 'waist_report', 'weight_report', 'height_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+var x = centimeters;
             var h= centimeters;
             var y = weight;
             var sqy=Math.sqrt(y)
@@ -186,8 +190,8 @@ function calculate(form, waist_centimeters,  waist_inches,  waist_metric_p,feet,
         function explain_wwi_text(wwi)
          {
          if (wwi <10.54) {wwi_text="The WWI "+wwi+" is in the first quartile. This is most healthy. PLoS One. 2024;19(6)";}
-         else if (wwi > 10.54 && wwi <11.12 ) {wwi_text="The WWI "+wwi+" is in the second quartile. There is room for improvement. PLoS One. 2024;19(6)";}
-         else if (wwi > 11.12 && wwi < 11.70) {wwi_text="The WWI "+wwi+" is in the third quartile. This is a diabetes predictor. PLoS One. 2024;19(6)";}
+         else if (wwi >= 10.54 && wwi <11.12 ) {wwi_text="The WWI "+wwi+" is in the second quartile. There is room for improvement. PLoS One. 2024;19(6)";}
+         else if (wwi >= 11.12 && wwi < 11.70) {wwi_text="The WWI "+wwi+" is in the third quartile. This is a diabetes predictor. PLoS One. 2024;19(6)";}
          else if (wwi >= 11.70) {wwi_text="The WWI "+wwi+" is in the fourth quartile. This is least healthy. PLoS One. 2024;19(6)";}
 
          return (wwi_text)

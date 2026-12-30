@@ -63,6 +63,13 @@ function radio_val(items,defaultVal) {
 var form="cci_form";
 form=document.getElementById('cci_form');
 function do_cci(form)  {
+var fieldValue=function(id){return document.getElementById(id).value.trim();};
+if (!fieldValue("age") || !Number.isFinite(+fieldValue("age")) || +fieldValue("age")<0 ||
+ !(Number(fieldValue("alb"))>0) || !(Number(fieldValue("lla"))>0)) {
+ ["points","cci1","cci2","alb1","alb2","misculin1","misculin2","conversion","low_alb","invalid_data"].forEach(function(id){
+ var el=document.getElementById(id+"_report"); if(el)el.textContent="";});
+ return;
+}
 //var total(CCI1)=["i1","i2","i3","i4","i5","i6","i7","i8","i9","i10"]
 //var total(CCI2)=["i11","i12","i13","i14","i15","i16"];
 //var total(CCI3)=["i17"]
@@ -105,6 +112,11 @@ if (document.getElementById('AIDS').checked==true) {var i19=cci6;} else {i19=0;}
 
 var points=0;
 points=i1+i2+i3+i4+i5+i6+i7+i8+i9+i10+i11+i12+i13+i14+i15+i16+i17+i18+i19;
+// Count only the more severe category when both entries describe the same condition.
+function selected(id){return document.getElementById(id).checked;}
+if (selected("DM_mild") && selected("DM_severe")) points-=1;
+if (selected("CLD_mild") && selected("CLD_severe")) points-=1;
+if (selected("tumor") && selected("mets")) points-=2;
 if (points < 2) {
 invalid_data_message="Data not available if CCI less than 2.";
      }
@@ -119,7 +131,7 @@ age1=0;
 else if (age1 > 40) {
 var age1=eval(age1-40);
 age1=eval(age1/10);
-age1=parseInt(age1)
+age1=Math.min(4,Math.floor(age1))
 
 
 
@@ -184,7 +196,7 @@ else if ((points <=3) && (alb >=3.5 )) {
         }
 
 else if ((points <=5) && (alb >=3.5 )) { 
-        MISCULIN = ["89","75","4",",6"]; 
+        MISCULIN = ["89","75","4","6"]; 
         }
 
 else if ((points <=7)&& (alb >=3.5 )) { 

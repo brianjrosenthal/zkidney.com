@@ -107,7 +107,7 @@ return mnth.MONTH[mnth.getUTCMonth()];
 
  function kilogramsCalc(lb)
         {
-        kilograms=lb*.45;
+        kilograms=lb*.45359237;
         return kilograms; 
         }
 
@@ -137,7 +137,7 @@ function bmi(feet,inches,centimeters,weight,amp,amp1)
         
 //converts pounds to kilograms          
         
-          weight=weight*((window.document.bmi.weight_metric_p[0].checked)?.45:1);
+          weight=weight*((window.document.bmi.weight_metric_p[0].checked)?.45359237:1);
          
       
        
@@ -205,7 +205,7 @@ function bmi(feet,inches,centimeters,weight,amp,amp1)
          function explain_text(bmi)
          {
          if(bmi < 18.5){text_message="The BMI of "+bmi+" kg/m<sup>2</sup> is less than ideal and may reflect poor nutrition.";}
-         else if(bmi >= 20 && bmi < 25){text_message="The BMI of "+bmi+" kg/m<sup>2</sup> is ideal. The normal BMI is less than 25 and greater than 20.";}
+         else if(bmi >= 18.5 && bmi < 25){text_message="The BMI of "+bmi+" kg/m<sup>2</sup> is ideal. The normal BMI is less than 25 and greater than 20.";}
          else if (bmi >= 25 && bmi < 30) {text_message="The BMI of "+bmi+" kg/m<sup>2</sup> is over the ideal body weight (BMI greater than 25 but less than 30.)";}
          else if (bmi >= 30) {text_message="The BMI of "+bmi+" kg/m<sup>2</sup> is a cardiovascular risk factor. Obesity is defined as a BMI greater than 30.";}
         
@@ -235,20 +235,24 @@ function bmi(feet,inches,centimeters,weight,amp,amp1)
                      }
 
           //  if (IsNumeric(feet)) {
-                 feet=parseInt(feet);
+                 feet=Number(feet);
           //  }
           //  if (IsNumeric(inches)) {
-                inches=parseInt(inches);
+                inches=Number(inches);
          //   }
-            centimeters=parseInt(centimeters);
-            weight=parseInt(weight);
+            centimeters=Number(centimeters);
+            weight=Number(weight);
             
             var output;
             var output1;
            cdc_uri=cdc();
            n = bmi(feet,inches,centimeters,weight,amp,amp1);
-           n = n + " kg/m<sup>2</sup>"
-            var m=text_message;
+           if (!(Number(n)>0 && Number.isFinite(Number(n)) && Number(amp)>=0 && Number(amp)<100)) {
+ document.getElementById("output").textContent="—";
+ document.getElementById("output1").textContent="";return;
+}
+n = n + " kg/m<sup>2</sup>"
+            var m=typeof text_message==="string"?text_message:"";
            
             document.getElementById("output").innerHTML = n;
             document.getElementById("output1").innerHTML = m;
@@ -395,7 +399,7 @@ BODY MASS INDEX (BMI) = weight / height squared<br>
 </select>
 <p>To adjust body weight for amputation: </p>
 <p>
-<em>adjusted wt = actual weight/(1- amputation percentage)</em></p>
+<em>adjusted wt = actual weight/(1 − amputation percentage/100)</em></p>
 
 
 <p>Input own percentage <input type=text name=amp1 id=amp1 size=7 value=0 onKeyUp="calculate()">%</p>

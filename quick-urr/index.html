@@ -49,6 +49,10 @@ function calculate(form,bun_0,bun_1){
 form=document.getElementById('quick');
 var bun_0=form.bun_0.value;
 var bun_1=form.bun_1.value;
+if (!(bun_0>0 && bun_1>0 && Number.isFinite(+bun_0) && Number.isFinite(+bun_1))) {
+ ['ktv_report', 'urr_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
 var urr=bun_0-bun_1;
 
 urr=eval(urr)/eval(bun_0);

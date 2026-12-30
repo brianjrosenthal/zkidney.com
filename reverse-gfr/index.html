@@ -96,7 +96,11 @@ function calculate_cr(form,age,female_sex_p,black_race_p,gfr,cr_form)
 
          var gfr = form.gfr.value;
          var age = form.age.value;
-        var female_sex_p = (radio_val(form.female_sex_p,0) > 0); // default male
+        if (!(gfr>0 && age>0 && Number.isFinite(+age) && Number.isFinite(+gfr))) {
+ ['cr_report', 'idms_report', 'si_idms_report', 'si_std_report'].forEach(function(id){document.getElementById(id).textContent="—";});
+ return;
+}
+var female_sex_p = (radio_val(form.female_sex_p,0) > 0); // default male
         var black_race_p = (radio_val(form.black_race_p,0) > 0); // default black
         
        var b=(black_race_p ? Math.log(1.212):0.0); 
